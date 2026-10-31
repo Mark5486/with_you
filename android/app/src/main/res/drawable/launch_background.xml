@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- شاشة إطلاق عين: خلفية البراند + شعار في النص -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/launch_background" />
+    <item
+        android:drawable="@drawable-nodpi/ic_splash"
+        android:gravity="center" />
+</layer-list>

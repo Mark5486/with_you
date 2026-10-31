@@ -1,0 +1,67 @@
+name: with_you
+description: "عين — تطبيق يقرأ لك أي نص أمامك بصوت عالٍ: ورقة، علبة دواء، أو فاتورة. يعمل دون اتصال بالإنترنت ويدعم العربية والإنجليزية."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.7.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # UI
+  cupertino_icons: ^1.0.8
+  # خط Cairo يُحمَّل كأصول محلية — انظر قسم fonts بالأسفل.
+
+  # Dependency Injection & State
+  get_it: ^9.2.1
+  flutter_bloc: ^9.1.1
+  equatable: ^2.1.0
+  dartz: ^0.10.1
+
+  # Storage (Hive على الموبايل — localStorage على الويب عبر conditional import)
+  shared_preferences: ^2.5.3
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+
+  # Camera & OCR
+  camera: ^0.11.2+1
+  # Tesseract على الموبايل: يدعم العربية أوفلاين (ML Kit لا يدعم العربية أصلاً).
+  flutter_tesseract_ocr: ^0.4.31
+
+  # Speech
+  flutter_tts: ^4.2.5
+
+  # Permissions — فتح إعدادات النظام عند رفض صلاحية الكاميرا
+  permission_handler: ^13.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  mocktail: ^1.0.5
+  bloc_test: ^10.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    # ملفات لغة Tesseract المدمجة مع التطبيق — قراءة أوفلاين بالكامل.
+    - assets/tessdata_config.json
+    - assets/tessdata/
+
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Cairo-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Cairo-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700
