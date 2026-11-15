@@ -100,12 +100,13 @@ class ReaderCubit extends Cubit<ReaderState> {
   Future<void> handleAppBackground() async {
     if (state is! ReaderCamera) return;
 
-
-    await _stopCameraUseCase();
-
-    if (isClosed) return;
-
+    // الترتيب مش رفاهية: نبعت حالة "بيهيّئ" الأول عشان المعاينة تتنشل
+    // من الشجرة، وبعدين نمسح الكونترولر — لو عملنا العكس هيبقى إحنا
+    // بنمسح كونترولر وCameraPreview لسه ماسكه = كراش أندرويد.
     emit(const ReaderCamera());
+
+    // فشل القفل مش مشكلة تستاهل شاشة خطأ — بنسكتش بس.
+    await _stopCameraUseCase();
   }
 
   Future<void> handleAppResume() async {

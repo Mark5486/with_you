@@ -47,3 +47,18 @@ android/app/*.jks
 android/app/*.keystore
 **/*.jks
 **/*.keystore
+
+# ─── الأسرار: عمرها ما تتعمل push ───
+# التطبيق مش بيستخدم Firebase ولا أي مفتاح API — لو ملف من دول ظهر
+# يبقى تلوث من مشروع تاني (زي ما حصل في النسخة الرابعة).
+**/google-services.json
+**/GoogleService-Info.plist
+**/firebase_options.dart
+firebase.json
+firestore.rules
+storage.rules
+
+# مفاتيح APIs
+**/secrets.json
+**/secrets*.dart
+**/api_keys.json

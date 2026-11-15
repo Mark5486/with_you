@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -278,6 +280,53 @@ void main() {
 
 
         verify(() => mockTts.speak(text)).called(2);
+      },
+    );
+
+    test(
+      'resume with no progress events resumes from the current chunk '
+      '(not the whole text)',
+      () async {
+        final service = buildService();
+
+        final words = List.generate(1200, (i) => 'كلمة$i');
+        final longText = words.join(' '); // أطول من 3500 حرف → أكتر من chunk
+
+        final calls = <String>[];
+        final chunk0Gate = Completer<int>();
+        final chunk1Gate = Completer<int>();
+
+        when(() => mockTts.speak(any())).thenAnswer((invocation) {
+          calls.add(invocation.positionalArguments[0] as String);
+          if (calls.length == 1) return chunk0Gate.future;
+          if (calls.length == 2) return chunk1Gate.future;
+          return Future.value(1);
+        });
+
+        final speaking = service.speak(longText);
+
+        // نداء الـ chunk الأول وبيستنى يخلص.
+        await Future<void>.delayed(Duration.zero);
+        expect(calls.length, 1);
+
+        chunk0Gate.complete(1);
+
+        // اللوب عدّى للـ chunk التاني وبيستنى — إحنا دلوقتي في نصه
+        // من غير أي إشارات تقدم (progressHandler مش بيتنده).
+        await Future<void>.delayed(Duration.zero);
+        expect(calls.length, 2);
+
+        await service.pause();
+
+        // فشل الجيل الجديد بيفك انتظار الـ loop — speak بيكمل لآخره.
+        await speaking;
+
+        await service.resume();
+
+        // الاستئناف من بداية الـ chunk الحالي — مش من أول النص كله.
+        expect(calls.length, greaterThanOrEqualTo(3));
+        expect(calls[2], calls[1]);
+        expect(calls[2], isNot(longText));
       },
     );
 

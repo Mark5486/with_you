@@ -152,6 +152,10 @@ class TextToSpeechServiceImpl
   int _lastWordIndex = -1;
   int _resumeWordIndex = -1;
 
+  /// إيقاف أصلي من المحرك على الويب (speechSynthesis.pause) — لما
+  /// ينجح، الاستئناف بيرجع للمحرك نفسه مش لفهرسنا.
+  bool _nativePaused = false;
+
   @override
   Stream<TtsState> get stateStream => _stateController.stream;
 
@@ -170,10 +174,27 @@ class TextToSpeechServiceImpl
 
   @override
   Future<void> pause() async {
+    // الويب: إيقاف حقيقي من المحرك — بيفحظ الموضع بالحرف حتى مع
+    // أصوات جوجل الشبكية اللي كروم ما بيبعتلهاش onboundary، وده
+    // كان بيخلي الاستئناف يرجع من أول النص (البلاغ الأصلي).
+    if (kIsWeb) {
+      try {
+        await _flutterTts.pause();
+        _nativePaused = true;
+        _emit(TtsState.paused);
+        return;
+      } catch (_) {
+        // بلاجن قديم من غير pause على الويب → الطريق اليدوي تحت.
+      }
+    }
+
     _stopRequested = true;
 
-
-    _resumeWordIndex = _lastWordIndex >= 0 ? _lastWordIndex : 0;
+    // من غير إشارات تقدم (أندرويد < API 26 / صوت ما بيبعتش حدود):
+    // بنرجع لبداية الـ chunk الحالي بدل بداية النص كله.
+    _resumeWordIndex = _lastWordIndex >= 0
+        ? _lastWordIndex
+        : (_currentChunkWordOffset > 0 ? _currentChunkWordOffset : 0);
     _bumpGeneration();
     await _flutterTts.stop();
     _emit(TtsState.paused);
@@ -181,6 +202,20 @@ class TextToSpeechServiceImpl
 
   @override
   Future<void> resume() async {
+    // استئناف الويب الأصلي: نداء speak وهو الحالة paused بيتحول
+    // جوه البلاجن إلى speechSynthesis.resume() — بيكمل من نفس
+    // الحرف اللي وقف عنده، من غير أي حساب عندنا.
+    if (kIsWeb && _nativePaused) {
+      _nativePaused = false;
+
+      if (_chunks.isNotEmpty) {
+        await _flutterTts.speak(_chunks[_currentChunkIndex]);
+      }
+
+      _emit(TtsState.speaking);
+      return;
+    }
+
     final index = _resumeWordIndex;
 
     if (index < 0 || index >= _words.length) {
@@ -199,6 +234,7 @@ class TextToSpeechServiceImpl
   @override
   Future<void> stop() async {
     _stopRequested = true;
+    _nativePaused = false;
     _resumeWordIndex = -1;
     _lastWordIndex = -1;
     _bumpGeneration();
@@ -266,6 +302,7 @@ class TextToSpeechServiceImpl
 
     final generation = _bumpGeneration();
     _stopRequested = false;
+    _nativePaused = false;
     _speakQueued = true;
 
     try {
