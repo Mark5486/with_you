@@ -17,7 +17,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   # Tesseract على الموبايل: يدعم العربية أوفلاين (ML Kit لا يدعم العربية أصلاً).
-  flutter_tesseract_ocr: ^0.4.31
+  flutter_tesseract_ocr: ^0.4.32
   flutter_tts: ^4.2.5
   get_it: ^9.2.1
   hive: ^2.2.3
