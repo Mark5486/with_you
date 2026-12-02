@@ -8,39 +8,36 @@ environment:
   sdk: ^3.7.2
 
 dependencies:
+  camera: ^0.11.2+1
+  dartz: ^0.10.1
+  equatable: ^2.1.0
   flutter:
     sdk: flutter
+  flutter_bloc: ^9.1.1
   flutter_localizations:
     sdk: flutter
-
-
-  get_it: ^9.2.1
-  flutter_bloc: ^9.1.1
-  equatable: ^2.1.0
-  dartz: ^0.10.1
-
-  shared_preferences: ^2.5.3
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
-
-  camera: ^0.11.2+1
   # Tesseract على الموبايل: يدعم العربية أوفلاين (ML Kit لا يدعم العربية أصلاً).
   flutter_tesseract_ocr: ^0.4.31
-
-  # Speech
   flutter_tts: ^4.2.5
-
+  get_it: ^9.2.1
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
   # Permissions — فتح إعدادات النظام عند رفض صلاحية الكاميرا
+  image: ^4.13.1
+  image_picker: ^1.1.2
+  intl: any
   permission_handler: ^13.0.2
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
+  bloc_test: ^10.0.0
+  flutter_lints: ^5.0.0
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
   mocktail: ^1.0.5
-  bloc_test: ^10.0.0
 
 flutter:
+  generate: true
   uses-material-design: true
 
   assets:

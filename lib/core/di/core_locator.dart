@@ -6,6 +6,7 @@ import '../services/camera_service.dart';
 import '../services/image_cleaner.dart';
 import '../services/image_cleaner_io.dart'
     if (dart.library.js_interop) '../services/image_cleaner_web.dart';
+import '../services/image_picker_service.dart';
 import '../services/local_storage_service.dart';
 import '../services/navigation_service.dart';
 import '../services/routing_service.dart';
@@ -38,9 +39,14 @@ Future<void> setupCoreLocator() async {
     getIt.registerLazySingleton<RoutingService>(() => RoutingServiceImpl());
   }
 
-
   if (!getIt.isRegistered<CameraService>()) {
     getIt.registerLazySingleton<CameraService>(() => CameraServiceImpl());
+  }
+
+  if (!getIt.isRegistered<ImagePickerService>()) {
+    getIt.registerLazySingleton<ImagePickerService>(
+      () => ImagePickerServiceImpl(),
+    );
   }
 
   if (!getIt.isRegistered<TextRecognitionService>()) {
@@ -52,8 +58,6 @@ Future<void> setupCoreLocator() async {
   if (!getIt.isRegistered<ImageCleaner>()) {
     getIt.registerLazySingleton<ImageCleaner>(() => ImageCleanerImpl());
   }
-
-
 
   if (!getIt.isRegistered<TextToSpeechService>()) {
     getIt.registerLazySingleton<TextToSpeechService>(

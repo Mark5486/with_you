@@ -1,17 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:with_you/core/errors/exceptions.dart';
-import 'package:with_you/core/errors/failures.dart';
+import 'package:with_you/core/errors/failure_kind.dart';
+import 'package:with_you/core/errors/failure_localizer.dart';
 import 'package:with_you/core/services/text_to_speech_service.dart';
+import 'package:with_you/core/utils/reading_language_detector.dart';
 import 'package:with_you/features/reader/domain/usecases/capture_and_recognize_usecase.dart';
 import 'package:with_you/features/reader/domain/usecases/get_reading_usecase.dart';
+import 'package:with_you/features/reader/domain/usecases/pick_and_recognize_usecase.dart';
 import 'package:with_you/features/reader/domain/usecases/save_reading_usecase.dart';
 import 'package:with_you/features/reader/domain/usecases/start_camera_usecase.dart';
 import 'package:with_you/features/reader/domain/usecases/stop_camera_usecase.dart';
 import 'package:with_you/features/reader/domain/usecases/toggle_torch_usecase.dart';
 import 'package:with_you/features/reader/presentation/cubit/reader_state.dart';
+import 'package:with_you/l10n/app_locales.dart';
+import 'package:with_you/l10n/gen/app_localizations.dart';
 
 class ReaderCubit extends Cubit<ReaderState> {
   ReaderCubit(
@@ -21,14 +25,17 @@ class ReaderCubit extends Cubit<ReaderState> {
     this._captureAndRecognizeUseCase,
     this._getReadingUseCase,
     this._saveReadingUseCase, {
+    required PickAndRecognizeUseCase pickAndRecognizeUseCase,
     required this.readingId,
     required TextToSpeechService ttsService,
-  }) : _ttsService = ttsService,
+    AppLocalizations? strings,
+  }) : _pickAndRecognizeUseCase = pickAndRecognizeUseCase,
+       _ttsService = ttsService,
+       _strings = strings ?? localizationsForCode(null),
        super(ReaderInitial()) {
     _listenToTts();
 
     if (readingId.isEmpty) {
-
       startCamera();
     } else {
       loadReading(readingId);
@@ -41,17 +48,18 @@ class ReaderCubit extends Cubit<ReaderState> {
   final CaptureAndRecognizeUseCase _captureAndRecognizeUseCase;
   final GetReadingUseCase _getReadingUseCase;
   final SaveReadingUseCase _saveReadingUseCase;
+  final PickAndRecognizeUseCase _pickAndRecognizeUseCase;
 
   final String readingId;
 
   final TextToSpeechService _ttsService;
 
-  StreamSubscription? _ttsStateSubscription;
-  StreamSubscription? _ttsWordSubscription;
+  final AppLocalizations _strings;
+
+  StreamSubscription<TtsState>? _ttsStateSubscription;
+  StreamSubscription<int>? _ttsWordSubscription;
 
   bool _isCapturing = false;
-
-
 
   Future<void> startCamera() async {
     emit(const ReaderCamera());
@@ -63,9 +71,8 @@ class ReaderCubit extends Cubit<ReaderState> {
     result.fold(
       (failure) => emit(
         ReaderError(
-          failure.message,
-
-          isPermissionDenied: failure is PermissionFailure,
+          localizeFailure(failure.kind, _strings),
+          isPermissionDenied: failure.kind == FailureKind.cameraPermission,
         ),
       ),
       (torchAvailable) => emit(
@@ -83,29 +90,21 @@ class ReaderCubit extends Cubit<ReaderState> {
 
     if (isClosed) return;
 
-
-
     final latest = state;
 
     if (latest is! ReaderCamera || latest.isInitializing) return;
 
     result.fold(
-      (failure) => emit(ReaderError(failure.message)),
+      (failure) => emit(ReaderError(localizeFailure(failure.kind, _strings))),
       (torchOn) => emit(latest.copyWith(isTorchOn: torchOn)),
     );
   }
 
-
-
   Future<void> handleAppBackground() async {
     if (state is! ReaderCamera) return;
 
-    // الترتيب مش رفاهية: نبعت حالة "بيهيّئ" الأول عشان المعاينة تتنشل
-    // من الشجرة، وبعدين نمسح الكونترولر — لو عملنا العكس هيبقى إحنا
-    // بنمسح كونترولر وCameraPreview لسه ماسكه = كراش أندرويد.
     emit(const ReaderCamera());
 
-    // فشل القفل مش مشكلة تستاهل شاشة خطأ — بنسكتش بس.
     await _stopCameraUseCase();
   }
 
@@ -117,12 +116,11 @@ class ReaderCubit extends Cubit<ReaderState> {
     }
   }
 
-
-
   Future<void> captureReading() async {
     if (_isCapturing) return;
 
     _isCapturing = true;
+
     emit(ReaderLoading());
 
     try {
@@ -130,21 +128,56 @@ class ReaderCubit extends Cubit<ReaderState> {
 
       if (isClosed) return;
 
-
-
       await result.fold(
         (failure) async {
-          emit(ReaderError(failure.message));
+          emit(ReaderError(localizeFailure(failure.kind, _strings)));
         },
         (reading) async {
-
-
           await _stopCameraUseCase();
 
           if (isClosed) return;
 
           emit(ReaderSuccess(reading: reading));
 
+          unawaited(speak());
+        },
+      );
+    } finally {
+      _isCapturing = false;
+    }
+  }
+
+  Future<void> pickReading() async {
+    if (_isCapturing) return;
+
+    final previous = state;
+
+    if (previous is! ReaderCamera || previous.isInitializing) return;
+
+    _isCapturing = true;
+
+    emit(ReaderLoading());
+
+    try {
+      final result = await _pickAndRecognizeUseCase();
+
+      if (isClosed) return;
+
+      await result.fold(
+        (failure) async {
+          emit(ReaderError(localizeFailure(failure.kind, _strings)));
+        },
+        (reading) async {
+          if (reading == null) {
+            emit(previous);
+            return;
+          }
+
+          await _stopCameraUseCase();
+
+          if (isClosed) return;
+
+          emit(ReaderSuccess(reading: reading));
 
           unawaited(speak());
         },
@@ -161,12 +194,14 @@ class ReaderCubit extends Cubit<ReaderState> {
 
     if (isClosed) return;
 
-    result.fold((failure) => emit(ReaderError(failure.message)), (reading) {
-      emit(ReaderSuccess(reading: reading));
-      speak();
-    });
+    result.fold(
+      (failure) => emit(ReaderError(localizeFailure(failure.kind, _strings))),
+      (reading) {
+        emit(ReaderSuccess(reading: reading));
+        unawaited(speak());
+      },
+    );
   }
-
 
   Future<void> startNewReading() async {
     if (state is! ReaderSuccess) return;
@@ -178,7 +213,38 @@ class ReaderCubit extends Cubit<ReaderState> {
     await startCamera();
   }
 
+  Future<void> updateReadingText(String newText) async {
+    final currentState = state;
 
+    if (currentState is! ReaderSuccess) return;
+
+    final trimmed = newText.trim();
+
+    if (trimmed.isEmpty || trimmed == currentState.reading.text) return;
+
+    await _ttsService.stop();
+
+    if (isClosed) return;
+
+    final latest = state;
+
+    if (latest is! ReaderSuccess) return;
+
+    final updated = latest.reading.copyWith(
+      text: trimmed,
+      language: ReadingLanguageDetector.detect(trimmed),
+    );
+
+    emit(
+      latest.copyWith(
+        reading: updated,
+        highlightedWordIndex: -1,
+        ttsState: TtsPlaybackState.idle,
+      ),
+    );
+
+    await speak();
+  }
 
   Future<void> speak() async {
     final currentState = state;
@@ -209,7 +275,6 @@ class ReaderCubit extends Cubit<ReaderState> {
       case TtsPlaybackState.speaking:
         await pauseSpeaking();
       case TtsPlaybackState.paused:
-
         await resumeSpeaking();
       case TtsPlaybackState.idle:
       case TtsPlaybackState.completed:
@@ -218,8 +283,6 @@ class ReaderCubit extends Cubit<ReaderState> {
   }
 
   Future<void> _speakSafely(ReaderSuccess currentState) async {
-
-
     if (currentState.speakError != null) {
       emit(currentState.copyWith(clearSpeakError: true));
     }
@@ -227,12 +290,19 @@ class ReaderCubit extends Cubit<ReaderState> {
     try {
       await _ttsService.speak(currentState.reading.text);
     } on AppException catch (error) {
-
       if (isClosed || state is! ReaderSuccess) return;
 
-      emit((state as ReaderSuccess).copyWith(speakError: error.message));
+      emit(
+        (state as ReaderSuccess).copyWith(
+          speakError: localizeFailure(error.kind, _strings),
+        ),
+      );
     } catch (_) {
+      if (isClosed || state is! ReaderSuccess) return;
 
+      emit(
+        (state as ReaderSuccess).copyWith(speakError: _strings.speechFailed),
+      );
     }
   }
 
@@ -251,7 +321,10 @@ class ReaderCubit extends Cubit<ReaderState> {
 
     result.fold(
       (failure) => emit(
-        latestState.copyWith(isSaving: false, saveError: failure.message),
+        latestState.copyWith(
+          isSaving: false,
+          saveError: localizeFailure(failure.kind, _strings),
+        ),
       ),
       (savedReading) =>
           emit(latestState.copyWith(isSaving: false, reading: savedReading)),
@@ -311,7 +384,6 @@ class ReaderCubit extends Cubit<ReaderState> {
     await _ttsStateSubscription?.cancel();
     await _ttsWordSubscription?.cancel();
     await _ttsService.stop();
-
 
     await _stopCameraUseCase();
 

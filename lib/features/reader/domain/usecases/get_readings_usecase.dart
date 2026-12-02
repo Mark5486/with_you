@@ -9,9 +9,7 @@ class GetReadingsUseCase {
 
   GetReadingsUseCase(this.repository);
 
-
-
   Future<Either<Failure, List<Reading>>> call({int? limit}) async {
-    return await repository.getReadings(limit: limit ?? maxStoredReadings);
+    return repository.getReadings(limit: limit ?? maxStoredReadings);
   }
 }

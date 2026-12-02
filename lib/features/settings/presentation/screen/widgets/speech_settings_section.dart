@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:with_you/core/constants/app_sizes.dart';
-import 'package:with_you/core/constants/app_strings.dart';
 import 'package:with_you/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:with_you/features/settings/presentation/cubit/settings_state.dart';
+import 'package:with_you/l10n/gen/app_localizations.dart';
 
 class SpeechSettingsSection extends StatelessWidget {
   const SpeechSettingsSection({super.key});
@@ -12,6 +11,7 @@ class SpeechSettingsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final strings = AppLocalizations.of(context);
 
     return Card(
       child: Padding(
@@ -27,7 +27,7 @@ class SpeechSettingsSection extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSizes.paddingSmall),
                 Text(
-                  AppStrings.settingsSpeechSection,
+                  strings.settingsSpeechSection,
                   style: theme.textTheme.displaySmall,
                 ),
               ],
@@ -39,10 +39,10 @@ class SpeechSettingsSection extends StatelessWidget {
                       previous.speechRate != current.speechRate,
               builder: (context, state) {
                 return _SettingSlider(
-                  label: AppStrings.speechRate,
+                  label: strings.speechRate,
                   value: state.speechRate,
-                  semanticLabel: AppStrings.speechRateSemanticLabel(
-                    state.speechRate,
+                  semanticLabel: strings.speechRateSemanticLabel(
+                    state.speechRate.toStringAsFixed(1),
                   ),
                   onChanged:
                       (value) =>
@@ -57,10 +57,10 @@ class SpeechSettingsSection extends StatelessWidget {
                       previous.speechPitch != current.speechPitch,
               builder: (context, state) {
                 return _SettingSlider(
-                  label: AppStrings.speechPitch,
+                  label: strings.speechPitch,
                   value: state.speechPitch,
-                  semanticLabel: AppStrings.speechPitchSemanticLabel(
-                    state.speechPitch,
+                  semanticLabel: strings.speechPitchSemanticLabel(
+                    state.speechPitch.toStringAsFixed(1),
                   ),
                   onChanged:
                       (value) => context

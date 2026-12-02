@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:with_you/core/constants/app_sizes.dart';
-import 'package:with_you/core/constants/app_strings.dart';
 import 'package:with_you/features/reader/presentation/cubit/reader_state.dart';
+import 'package:with_you/l10n/gen/app_localizations.dart';
 
 import '../cubit/reader_cubit.dart';
-
-
 
 class SpeechControlsBar extends StatelessWidget {
   const SpeechControlsBar({super.key});
@@ -53,8 +50,9 @@ class SpeechControlsBar extends StatelessWidget {
                   children: [
                     _ControlButton(
                       icon: Icons.stop,
-                      label: AppStrings.stopSpeaking,
-                      onPressed: () => context.read<ReaderCubit>().stopSpeaking(),
+                      label: AppLocalizations.of(context).stopSpeaking,
+                      onPressed:
+                          () => context.read<ReaderCubit>().stopSpeaking(),
                     ),
                     _PlayPauseButton(
                       ttsState: state.ttsState,
@@ -63,7 +61,7 @@ class SpeechControlsBar extends StatelessWidget {
                     ),
                     _ControlButton(
                       icon: Icons.replay,
-                      label: AppStrings.repeatReading,
+                      label: AppLocalizations.of(context).repeatReading,
                       onPressed: () => context.read<ReaderCubit>().speak(),
                     ),
                   ],
@@ -114,14 +112,19 @@ class _PlayPauseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     final isSpeaking = ttsState == TtsPlaybackState.speaking;
+
+    final label =
+        isSpeaking
+            ? strings.pauseSpeaking
+            : (ttsState == TtsPlaybackState.paused
+                ? strings.resumeSpeaking
+                : strings.playSpeaking);
 
     return Semantics(
       button: true,
-      label:
-          isSpeaking
-              ? AppStrings.pauseSpeaking
-              : AppStrings.resumeSpeaking,
+      label: label,
       child: FloatingActionButton.large(
         heroTag: 'play_pause_button',
         onPressed: onPressed,

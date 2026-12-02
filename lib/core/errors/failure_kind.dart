@@ -1,0 +1,16 @@
+enum FailureKind {
+  camera,
+  cameraPermission,
+  recognition,
+  recognitionTimeout,
+  noTextFound,
+  arabicVoiceUnavailable,
+  englishVoiceUnavailable,
+  speech,
+  network,
+  cache,
+  readingNotFound,
+  invalidReadingId,
+  emptyReading,
+  unknown,
+}

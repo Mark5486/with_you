@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import 'package:with_you/core/constants/app_strings.dart';
 import 'package:with_you/core/services/text_to_speech_service.dart';
+import 'package:with_you/l10n/app_locales.dart';
+import 'package:with_you/l10n/gen/app_localizations.dart';
 
 import '../../domain/usecases/complete_onboarding_usecase.dart';
 import 'onboarding_state.dart';
@@ -12,18 +12,22 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   OnboardingCubit(
     this._completeOnboardingUseCase, {
     required TextToSpeechService ttsService,
+    AppLocalizations? strings,
   }) : _ttsService = ttsService,
+       _strings = strings ?? localizationsForCode(null),
        super(const OnboardingState()) {
     _listenToTts();
 
-    _speakCurrentStep();
+    unawaited(_speakCurrentStep());
   }
 
   final CompleteOnboardingUseCase _completeOnboardingUseCase;
 
   final TextToSpeechService _ttsService;
 
-  StreamSubscription? _ttsStateSubscription;
+  final AppLocalizations _strings;
+
+  StreamSubscription<TtsState>? _ttsStateSubscription;
 
   Future<void> nextStep() async {
     final currentState = state;
@@ -34,13 +38,12 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
     if (isClosed) return;
 
-
     final latest = state;
 
     final next = OnboardingStep.values[currentState.step.index + 1];
 
     emit(latest.copyWith(step: next));
-    _speakCurrentStep();
+    unawaited(_speakCurrentStep());
   }
 
   Future<void> skipAll() async {
@@ -49,11 +52,10 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     await finishOnboarding();
   }
 
-
   Future<void> replayCurrentStep() async {
     if (state.isFinishing) return;
 
-    _speakCurrentStep();
+    unawaited(_speakCurrentStep());
   }
 
   Future<void> finishOnboarding() async {
@@ -70,15 +72,16 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
       if (isClosed) return;
 
-
-
-
       emit(state.copyWith(isFinishing: false, isFinished: true));
     } catch (error) {
       if (isClosed) return;
 
-
-      emit(state.copyWith(isFinishing: false));
+      emit(
+        state.copyWith(
+          isFinishing: false,
+          error: _strings.onboardingSaveFailed,
+        ),
+      );
     }
   }
 
@@ -89,14 +92,9 @@ class OnboardingCubit extends Cubit<OnboardingState> {
 
     emit(currentState.copyWith(isSpeaking: true));
 
-
-
     try {
       await _ttsService.speak(_stepExplanation(currentState.step));
-    } catch (_) {
-
-
-    }
+    } catch (_) {}
 
     if (isClosed) return;
 
@@ -104,14 +102,13 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   }
 
   String _stepExplanation(OnboardingStep step) {
-
     switch (step) {
       case OnboardingStep.welcome:
-        return AppStrings.onboardingWelcomeMessage;
+        return _strings.onboardingWelcomeMessage;
       case OnboardingStep.howToUse:
-        return AppStrings.onboardingHowToUseMessage;
+        return _strings.onboardingHowToUseMessage;
       case OnboardingStep.cameraPermission:
-        return AppStrings.onboardingPermissionMessage;
+        return _strings.onboardingPermissionMessage;
     }
   }
 

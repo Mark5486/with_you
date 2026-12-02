@@ -8,6 +8,7 @@ class OnboardingState extends Equatable {
     this.isSpeaking = false,
     this.isFinishing = false,
     this.isFinished = false,
+    this.error,
   });
 
   final OnboardingStep step;
@@ -16,22 +17,24 @@ class OnboardingState extends Equatable {
 
   final bool isFinishing;
 
-
-
-
   final bool isFinished;
+
+  final String? error;
 
   OnboardingState copyWith({
     OnboardingStep? step,
     bool? isSpeaking,
     bool? isFinishing,
     bool? isFinished,
+    String? error,
+    bool clearError = false,
   }) {
     return OnboardingState(
       step: step ?? this.step,
       isSpeaking: isSpeaking ?? this.isSpeaking,
       isFinishing: isFinishing ?? this.isFinishing,
       isFinished: isFinished ?? this.isFinished,
+      error: clearError ? null : error ?? this.error,
     );
   }
 
@@ -49,5 +52,5 @@ class OnboardingState extends Equatable {
   bool get isLastStep => step == OnboardingStep.cameraPermission;
 
   @override
-  List<Object?> get props => [step, isSpeaking, isFinishing, isFinished];
+  List<Object?> get props => [step, isSpeaking, isFinishing, isFinished, error];
 }

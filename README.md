@@ -1,14 +1,27 @@
-Ayn | With You
-Point your camera at any printed text — a paper, a medicine box, an invoice — and the app reads it aloud. Fully offline.
+Ayn | عين
 
-Ayn is an offline-first OCR reader: point the camera at any printed text and the app reads it aloud in Arabic or English.
+A Flutter app that reads printed or typed text aloud in Arabic and English, completely offline.
 
-The Idea
-One tap, point the camera at any printed text, and Ayn reads it aloud word by word with the current word highlighted on screen. Designed to be simple enough for anyone, and it works entirely without the internet — no accounts, no sign-in, and no data ever leaves your device.
+ Features
+-  Read text instantly using the camera (Offline OCR).
+-  Convert text into speech.
+-  Highlight the currently spoken word.
+-  Edit and correct extracted text before reading.
+-  Read typed or pasted text.
+-  Copy extracted text.
 
-Features
-Instant OCR — capture text with the camera and turn it into words, with full offline support for both Arabic and English.
-Advanced speech — read aloud with control over rate, pitch, and language; pause anytime and resume from the exact same position.
-Live word highlighting — the word being read is highlighted on screen, so you can follow the text with your eyes and ears together.
-Reading history — every reading is saved locally on the device; revisit and listen again anytime.
-Clean, mobile-first UI — a comfortable interface built around the Cairo font, running on Android, iOS, Web, and Desktop.
+-  Accessibility options: larger fonts and higher contrast.
+-  Arabic and English interface.
+
+ Tech Stack
+- Clean Architecture
+- Cubit (flutter_bloc)
+- GetIt
+- Hive & SharedPreferences
+- Tesseract OCR
+- Flutter TTS
+
+ Highlights
+- Fully offline, including OCR and speech.
+- Unit and widget tests.
+- GitHub

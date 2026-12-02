@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import 'package:with_you/core/constants/app_strings.dart';
+import 'package:with_you/l10n/gen/app_localizations.dart';
 
 import '../cubit/onboarding_cubit.dart';
 import '../cubit/onboarding_state.dart';
@@ -16,11 +15,15 @@ class StepDots extends StatelessWidget {
     return BlocBuilder<OnboardingCubit, OnboardingState>(
       buildWhen: (previous, current) => previous.step != current.step,
       builder: (context, state) {
+        final total = OnboardingStep.values.length;
+
         return Semantics(
-          label: AppStrings.onboardingStepLabel(state.pageIndex + 1, 3),
+          label: AppLocalizations.of(
+            context,
+          ).onboardingStepLabel(state.pageIndex + 1, total),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(3, (index) {
+            children: List.generate(total, (index) {
               final isActive = index == state.pageIndex;
 
               return AnimatedContainer(

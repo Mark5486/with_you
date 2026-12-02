@@ -1,4 +1,3 @@
-
 import 'package:equatable/equatable.dart';
 
 import '../../domain/entities/reading.dart';
@@ -11,7 +10,6 @@ abstract class ReaderState extends Equatable {
 }
 
 class ReaderInitial extends ReaderState {}
-
 
 class ReaderCamera extends ReaderState {
   const ReaderCamera({
@@ -101,8 +99,6 @@ class ReaderError extends ReaderState {
   const ReaderError(this.message, {this.isPermissionDenied = false});
 
   final String message;
-
-
 
   final bool isPermissionDenied;
 

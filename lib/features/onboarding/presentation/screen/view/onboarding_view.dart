@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:with_you/core/constants/app_routes.dart';
 import 'package:with_you/core/constants/app_sizes.dart';
-import 'package:with_you/core/constants/app_strings.dart';
 import 'package:with_you/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:with_you/features/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:with_you/features/onboarding/presentation/widgets/onboarding_step_view.dart';
 import 'package:with_you/features/onboarding/presentation/widgets/step_dots.dart';
+import 'package:with_you/l10n/gen/app_localizations.dart';
 
 class OnboardingView extends StatelessWidget {
   const OnboardingView({super.key});
@@ -15,18 +14,32 @@ class OnboardingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocListener<OnboardingCubit, OnboardingState>(
-      listenWhen: (previous, current) =>
-          !previous.isFinished && current.isFinished,
+      listenWhen:
+          (previous, current) =>
+              (!previous.isFinished && current.isFinished) ||
+              (current.error != null && current.error != previous.error),
       listener: (context, state) {
+        if (state.isFinished) {
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            AppRoutes.home,
+            (route) => false,
+          );
+          return;
+        }
 
+        final message = state.error;
 
+        if (message == null) return;
 
-
-        Navigator.pushNamedAndRemoveUntil(
-          context,
-          AppRoutes.home,
-          (route) => false,
-        );
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(message),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
       },
       child: Scaffold(
         body: SafeArea(
@@ -56,8 +69,6 @@ class OnboardingView extends StatelessWidget {
   }
 }
 
-
-
 class _TopRow extends StatelessWidget {
   const _TopRow();
 
@@ -75,7 +86,7 @@ class _TopRow extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             IconButton(
-              tooltip: AppStrings.onboardingReplay,
+              tooltip: AppLocalizations.of(context).onboardingReplay,
               onPressed:
                   busy
                       ? null
@@ -86,7 +97,7 @@ class _TopRow extends StatelessWidget {
             TextButton(
               onPressed:
                   busy ? null : () => context.read<OnboardingCubit>().skipAll(),
-              child: const Text(AppStrings.onboardingSkip),
+              child: Text(AppLocalizations.of(context).onboardingSkip),
             ),
           ],
         );
@@ -129,9 +140,7 @@ class _BottomButton extends StatelessWidget {
                                   ? context
                                       .read<OnboardingCubit>()
                                       .finishOnboarding()
-                                  : context
-                                      .read<OnboardingCubit>()
-                                      .nextStep(),
+                                  : context.read<OnboardingCubit>().nextStep(),
                   icon:
                       state.isFinishing
                           ? const SizedBox(
@@ -146,8 +155,8 @@ class _BottomButton extends StatelessWidget {
                           ),
                   label: Text(
                     isLast
-                        ? AppStrings.onboardingStart
-                        : AppStrings.onboardingNext,
+                        ? AppLocalizations.of(context).onboardingStart
+                        : AppLocalizations.of(context).onboardingNext,
                   ),
                 ),
               ),

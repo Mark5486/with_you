@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:with_you/core/errors/failure_kind.dart';
 import 'package:with_you/core/errors/failures.dart';
 import 'package:with_you/features/reader/domain/entities/reading.dart';
 import 'package:with_you/features/reader/domain/repositories/reading_repository.dart';
@@ -10,9 +11,9 @@ class GetReadingUseCase {
 
   Future<Either<Failure, Reading>> call({required String readingId}) async {
     if (readingId.trim().isEmpty) {
-      return Left(CacheFailure('معرف القراءة غير صالح'));
+      return const Left(Failure(FailureKind.invalidReadingId));
     }
 
-    return await repository.getReading(readingId);
+    return repository.getReading(readingId);
   }
 }

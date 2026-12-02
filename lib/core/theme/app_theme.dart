@@ -5,11 +5,15 @@ import '../constants/app_colors.dart';
 import '../constants/app_sizes.dart';
 
 abstract final class AppTheme {
-
   static ThemeData get light => _build(Brightness.light);
 
   static ThemeData get dark => _build(Brightness.dark);
 
+  static ThemeData get lightHighContrast =>
+      _build(Brightness.light, highContrast: true);
+
+  static ThemeData get darkHighContrast =>
+      _build(Brightness.dark, highContrast: true);
 
   static ColorScheme _colorScheme(Brightness brightness) {
     final isLight = brightness == Brightness.light;
@@ -35,6 +39,30 @@ abstract final class AppTheme {
     );
   }
 
+  static ColorScheme _highContrastScheme(Brightness brightness) {
+    final isLight = brightness == Brightness.light;
+
+    final foreground = isLight ? Colors.black : Colors.white;
+    final background = isLight ? Colors.white : Colors.black;
+
+    return ColorScheme(
+      brightness: brightness,
+      primary: isLight ? AppColors.primaryDark : AppColors.primaryLight,
+      onPrimary: background,
+      primaryContainer:
+          isLight ? AppColors.primaryLight : AppColors.primaryDark,
+      onPrimaryContainer: foreground,
+      secondary: AppColors.accent,
+      onSecondary: Colors.black,
+      error: AppColors.error,
+      onError: Colors.white,
+      surface: background,
+      onSurface: foreground,
+      onSurfaceVariant: foreground,
+      outline: foreground,
+      outlineVariant: isLight ? Colors.black54 : Colors.white54,
+    );
+  }
 
   static TextTheme _textTheme(ColorScheme scheme) {
     return TextTheme(
@@ -50,24 +78,28 @@ abstract final class AppTheme {
     );
   }
 
-
-  static ThemeData _build(Brightness brightness) {
-    final scheme = _colorScheme(brightness);
+  static ThemeData _build(Brightness brightness, {bool highContrast = false}) {
+    final scheme =
+        highContrast
+            ? _highContrastScheme(brightness)
+            : _colorScheme(brightness);
     final isLight = brightness == Brightness.light;
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor:
-          isLight ? AppColors.backgroundLight : AppColors.backgroundDark,
+          highContrast
+              ? (isLight ? Colors.white : Colors.black)
+              : (isLight
+                  ? AppColors.backgroundLight
+                  : AppColors.backgroundDark),
       fontFamily: AppFonts.primary,
       textTheme: _textTheme(scheme),
-
 
       materialTapTargetSize: MaterialTapTargetSize.padded,
       focusColor: (isLight ? AppColors.focusRingLight : AppColors.focusRingDark)
           .withValues(alpha: 0.15),
-
 
       appBarTheme: AppBarTheme(
         backgroundColor:
@@ -90,7 +122,6 @@ abstract final class AppTheme {
         thickness: 1,
         space: 1,
       ),
-
 
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -171,7 +202,6 @@ abstract final class AppTheme {
         contentTextStyle: AppTextStyles.body.copyWith(color: scheme.onSurface),
       ),
 
-
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor:
@@ -199,14 +229,12 @@ abstract final class AppTheme {
         ),
       ),
 
-
       sliderTheme: SliderThemeData(
         activeTrackColor: scheme.primary,
         inactiveTrackColor: scheme.outlineVariant,
         thumbColor: scheme.primary,
         overlayColor: scheme.primary.withValues(alpha: 0.12),
       ),
-
 
       listTileTheme: ListTileThemeData(
         iconColor: scheme.onSurfaceVariant,

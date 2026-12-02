@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
-
 import 'package:with_you/core/constants/app_sizes.dart';
-import 'package:with_you/core/constants/app_strings.dart';
+import 'package:with_you/l10n/gen/app_localizations.dart';
 
 import '../cubit/onboarding_state.dart';
-
-
-
 
 class OnboardingStepView extends StatefulWidget {
   const OnboardingStepView({super.key, required this.step});
@@ -47,25 +43,27 @@ class _OnboardingStepViewState extends State<OnboardingStepView> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+
     return PageView(
       controller: _controller,
       physics: const NeverScrollableScrollPhysics(),
 
-      children: const [
+      children: [
         _StepContent(
           icon: Icons.remove_red_eye_rounded,
-          title: AppStrings.onboardingWelcomeTitle,
-          message: AppStrings.onboardingWelcomeMessage,
+          title: strings.onboardingWelcomeTitle,
+          message: strings.onboardingWelcomeMessage,
         ),
         _StepContent(
           icon: Icons.document_scanner_rounded,
-          title: AppStrings.onboardingHowToUseTitle,
-          message: AppStrings.onboardingHowToUseMessage,
+          title: strings.onboardingHowToUseTitle,
+          message: strings.onboardingHowToUseMessage,
         ),
         _StepContent(
           icon: Icons.photo_camera_outlined,
-          title: AppStrings.onboardingPermissionTitle,
-          message: AppStrings.onboardingPermissionMessage,
+          title: strings.onboardingPermissionTitle,
+          message: strings.onboardingPermissionMessage,
         ),
       ],
     );
@@ -93,9 +91,7 @@ class _StepContent extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSizes.paddingLarge),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: AppSizes.maxContentWidth,
-          ),
+          constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,

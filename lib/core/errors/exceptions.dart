@@ -1,40 +1,55 @@
-abstract class AppException implements Exception {
-  final String message;
+import 'failure_kind.dart';
 
-  const AppException(this.message);
+abstract class AppException implements Exception {
+  const AppException(this.kind);
+
+  final FailureKind kind;
 
   @override
-  String toString() => message;
+  String toString() => '${runtimeType.toString()}(${kind.name})';
 }
 
 class CameraException extends AppException {
-  const CameraException([super.message = 'تعذر تشغيل الكاميرا']);
+  const CameraException() : super(FailureKind.camera);
 }
 
 class PermissionException extends AppException {
-  const PermissionException([
-    super.message = 'لم يتم منح إذن استخدام الكاميرا',
-  ]);
+  const PermissionException() : super(FailureKind.cameraPermission);
 }
 
 class RecognitionException extends AppException {
-  const RecognitionException([super.message = 'حدث خطأ أثناء التعرف على النص']);
+  const RecognitionException() : super(FailureKind.recognition);
+}
+
+class RecognitionTimeoutException extends AppException {
+  const RecognitionTimeoutException() : super(FailureKind.recognitionTimeout);
 }
 
 class NoTextFoundException extends AppException {
-  const NoTextFoundException([
-    super.message = 'لم أجد أي نص واضح، حاول الاقتراب أكثر من الورقة',
-  ]);
+  const NoTextFoundException() : super(FailureKind.noTextFound);
+}
+
+class VoiceUnavailableException extends AppException {
+  const VoiceUnavailableException(String language)
+    : super(
+        language == 'ar'
+            ? FailureKind.arabicVoiceUnavailable
+            : FailureKind.englishVoiceUnavailable,
+      );
 }
 
 class SpeechException extends AppException {
-  const SpeechException([super.message = 'حدث خطأ في محرك النطق']);
+  const SpeechException() : super(FailureKind.speech);
 }
 
 class NetworkException extends AppException {
-  const NetworkException([super.message = 'لا يوجد اتصال بالإنترنت']);
+  const NetworkException() : super(FailureKind.network);
 }
 
 class CacheException extends AppException {
-  const CacheException([super.message = 'حدث خطأ في التخزين المحلي']);
+  const CacheException() : super(FailureKind.cache);
+}
+
+class ReadingNotFoundException extends AppException {
+  const ReadingNotFoundException() : super(FailureKind.readingNotFound);
 }

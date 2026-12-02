@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-
 import 'package:with_you/core/constants/app_sizes.dart';
-import 'package:with_you/core/constants/app_strings.dart';
+import 'package:with_you/l10n/gen/app_localizations.dart';
 
 class HistoryEmptyState extends StatelessWidget {
   const HistoryEmptyState({super.key});
@@ -23,13 +22,13 @@ class HistoryEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: AppSizes.paddingMedium),
             Text(
-              AppStrings.historyEmptyTitle,
+              AppLocalizations.of(context).historyEmptyTitle,
               style: theme.textTheme.displaySmall,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSizes.paddingSmall),
             Text(
-              AppStrings.historyEmptyMessage,
+              AppLocalizations.of(context).historyEmptyMessage,
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),

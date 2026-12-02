@@ -1,17 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
-
 import 'package:with_you/core/constants/app_sizes.dart';
-import 'package:with_you/core/constants/app_strings.dart';
 import 'package:with_you/core/di/core_locator.dart';
 import 'package:with_you/core/services/camera_service.dart';
+import 'package:with_you/core/utils/reading_language_detector.dart';
 import 'package:with_you/core/widgets/error_state_view.dart';
 import 'package:with_you/features/reader/presentation/cubit/reader_cubit.dart';
 import 'package:with_you/features/reader/presentation/cubit/reader_state.dart';
 import 'package:with_you/features/reader/presentation/widgets/reading_text_card.dart';
 import 'package:with_you/features/reader/presentation/widgets/speech_controls_bar.dart';
+import 'package:with_you/l10n/gen/app_localizations.dart';
 
 class ReaderView extends StatefulWidget {
   const ReaderView({super.key});
@@ -99,8 +100,13 @@ class _ReaderViewState extends State<ReaderView> with WidgetsBindingObserver {
 
   AppBar _buildAppBar(BuildContext context) {
     return AppBar(
-      title: const Text(AppStrings.reader),
-      actions: const [_NewReadingButton(), _SaveReadingButton()],
+      title: Text(AppLocalizations.of(context).reader),
+      actions: const [
+        _EditTextButton(),
+        _CopyTextButton(),
+        _NewReadingButton(),
+        _SaveReadingButton(),
+      ],
     );
   }
 }
@@ -111,19 +117,33 @@ class _ReaderBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ReaderCubit, ReaderState>(
+      buildWhen: (previous, current) {
+        if (previous.runtimeType != current.runtimeType) return true;
+
+        if (previous is ReaderSuccess && current is ReaderSuccess) {
+          return previous.reading != current.reading ||
+              previous.isSaving != current.isSaving;
+        }
+
+        if (previous is ReaderCamera && current is ReaderCamera) {
+          return previous != current;
+        }
+
+        return false;
+      },
       builder: (context, state) {
         if (state is ReaderCamera) {
           return CameraPreviewArea(state: state);
         }
 
         if (state is ReaderLoading || state is ReaderInitial) {
-          return const Center(
+          return Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CircularProgressIndicator(),
-                SizedBox(height: AppSizes.paddingMedium),
-                Text(AppStrings.recognizing),
+                const CircularProgressIndicator(),
+                const SizedBox(height: AppSizes.paddingMedium),
+                Text(AppLocalizations.of(context).recognizing),
               ],
             ),
           );
@@ -145,12 +165,7 @@ class _ReaderBody extends StatelessWidget {
         if (state is ReaderSuccess) {
           return Column(
             children: [
-              Expanded(
-                child: ReadingTextCard(
-                  reading: state.reading,
-                  highlightedWordIndex: state.highlightedWordIndex,
-                ),
-              ),
+              Expanded(child: ReadingTextCard(reading: state.reading)),
               const SpeechControlsBar(),
             ],
           );
@@ -170,6 +185,7 @@ class PermissionDeniedView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final strings = AppLocalizations.of(context);
 
     return Center(
       child: SingleChildScrollView(
@@ -186,13 +202,13 @@ class PermissionDeniedView extends StatelessWidget {
               ),
               const SizedBox(height: AppSizes.paddingMedium),
               Text(
-                AppStrings.cameraPermissionTitle,
+                strings.cameraPermissionTitle,
                 style: theme.textTheme.displaySmall,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSizes.paddingMedium),
               Text(
-                AppStrings.cameraPermissionMessage,
+                strings.cameraPermissionMessage,
                 style: theme.textTheme.bodyLarge,
                 textAlign: TextAlign.center,
               ),
@@ -200,13 +216,10 @@ class PermissionDeniedView extends StatelessWidget {
               ElevatedButton.icon(
                 onPressed: kIsWeb ? null : () => openAppSettings(),
                 icon: const Icon(Icons.settings_rounded),
-                label: const Text(AppStrings.openSettings),
+                label: Text(strings.openSettings),
               ),
               const SizedBox(height: AppSizes.paddingSmall),
-              TextButton(
-                onPressed: onRetry,
-                child: const Text(AppStrings.retry),
-              ),
+              TextButton(onPressed: onRetry, child: Text(strings.retry)),
             ],
           ),
         ),
@@ -223,17 +236,15 @@ class CameraPreviewArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cameraService = getIt<CameraService>();
-    final showLiveFeed = !state.isInitializing && cameraService.isInitialized;
+    final preview = state.isInitializing ? null : cameraService.buildPreview();
+    final strings = AppLocalizations.of(context);
 
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (showLiveFeed)
-          cameraService.buildPreview()
-        else
-          Container(color: Colors.black),
+        if (preview != null) preview else Container(color: Colors.black),
 
-        if (showLiveFeed) const _ScanFrame(),
+        if (preview != null) const _ScanFrame(),
 
         SafeArea(
           child: Align(
@@ -243,8 +254,8 @@ class CameraPreviewArea extends StatelessWidget {
               child: _HintChip(
                 label:
                     state.isInitializing
-                        ? AppStrings.cameraInitializing
-                        : AppStrings.holdSteady,
+                        ? strings.cameraInitializing
+                        : strings.holdSteady,
               ),
             ),
           ),
@@ -264,6 +275,18 @@ class CameraPreviewArea extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(bottom: AppSizes.paddingExtraLarge),
             child: _CaptureButton(enabled: !state.isInitializing),
+          ),
+        ),
+
+        Align(
+          alignment: AlignmentDirectional.bottomStart,
+          child: Padding(
+            padding: const EdgeInsets.only(
+              left: AppSizes.paddingMedium,
+              right: AppSizes.paddingMedium,
+              bottom: AppSizes.paddingExtraLarge,
+            ),
+            child: _PickImageButton(enabled: !state.isInitializing),
           ),
         ),
       ],
@@ -355,8 +378,9 @@ class _ScanFrameBorder extends OutlinedBorder {
     ];
 
     for (final corner in corners) {
-      canvas.drawLine(corner[0], corner[1], paint);
-      canvas.drawLine(corner[0], corner[2], paint);
+      canvas
+        ..drawLine(corner[0], corner[1], paint)
+        ..drawLine(corner[0], corner[2], paint);
     }
   }
 
@@ -415,9 +439,11 @@ class _TorchButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+
     return Semantics(
       button: true,
-      label: isTorchOn ? AppStrings.torchOff : AppStrings.torchOn,
+      label: isTorchOn ? strings.torchOff : strings.torchOn,
       child: FloatingActionButton.small(
         heroTag: 'torch_button',
         backgroundColor:
@@ -426,6 +452,34 @@ class _TorchButton extends StatelessWidget {
         onPressed: () => context.read<ReaderCubit>().toggleTorch(),
         child: Icon(
           isTorchOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+        ),
+      ),
+    );
+  }
+}
+
+class _PickImageButton extends StatelessWidget {
+  const _PickImageButton({required this.enabled});
+
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = AppLocalizations.of(context).pickImage;
+
+    return Semantics(
+      button: true,
+      label: label,
+      enabled: enabled,
+      child: Tooltip(
+        message: label,
+        child: FloatingActionButton(
+          heroTag: 'pick_image_button',
+          backgroundColor: Colors.black54,
+          foregroundColor: Colors.white,
+          onPressed:
+              enabled ? () => context.read<ReaderCubit>().pickReading() : null,
+          child: const Icon(Icons.photo_library_rounded),
         ),
       ),
     );
@@ -443,7 +497,7 @@ class _CaptureButton extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: AppStrings.capture,
+      label: AppLocalizations.of(context).capture,
       enabled: enabled,
       child: Opacity(
         opacity: enabled ? 1.0 : 0.4,
@@ -488,7 +542,7 @@ class _NewReadingButton extends StatelessWidget {
         if (!hasReading) return const SizedBox.shrink();
 
         return IconButton(
-          tooltip: AppStrings.newReading,
+          tooltip: AppLocalizations.of(context).newReading,
           onPressed: () => context.read<ReaderCubit>().startNewReading(),
           icon: const Icon(Icons.photo_camera_outlined),
         );
@@ -519,7 +573,7 @@ class _SaveReadingButton extends StatelessWidget {
         final isSaving = state.isSaving;
 
         return IconButton(
-          tooltip: AppStrings.saveReading,
+          tooltip: AppLocalizations.of(context).saveReading,
           onPressed:
               isSaving
                   ? null
@@ -535,5 +589,140 @@ class _SaveReadingButton extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+abstract class _ReaderSuccessAction extends StatelessWidget {
+  const _ReaderSuccessAction();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ReaderCubit, ReaderState>(
+      buildWhen:
+          (previous, current) =>
+              previous is ReaderSuccess != (current is ReaderSuccess),
+      builder: (context, state) {
+        if (state is! ReaderSuccess) return const SizedBox.shrink();
+
+        return buildForReading(context, state);
+      },
+    );
+  }
+
+  Widget buildForReading(BuildContext context, ReaderSuccess state);
+}
+
+void _showFloatingSnackBar(BuildContext context, String message) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
+}
+
+class _CopyTextButton extends _ReaderSuccessAction {
+  const _CopyTextButton();
+
+  @override
+  Widget buildForReading(BuildContext context, ReaderSuccess state) {
+    final strings = AppLocalizations.of(context);
+
+    return IconButton(
+      tooltip: strings.copyText,
+      icon: const Icon(Icons.copy_rounded),
+      onPressed: () async {
+        await Clipboard.setData(ClipboardData(text: state.reading.text));
+
+        if (!context.mounted) return;
+
+        _showFloatingSnackBar(context, strings.copiedToClipboard);
+      },
+    );
+  }
+}
+
+class _EditTextButton extends _ReaderSuccessAction {
+  const _EditTextButton();
+
+  @override
+  Widget buildForReading(BuildContext context, ReaderSuccess state) {
+    return IconButton(
+      tooltip: AppLocalizations.of(context).editText,
+      icon: const Icon(Icons.edit_note_rounded),
+      onPressed: () => _showEditSheet(context, state),
+    );
+  }
+
+  Future<void> _showEditSheet(BuildContext context, ReaderSuccess state) async {
+    final strings = AppLocalizations.of(context);
+    final cubit = context.read<ReaderCubit>();
+
+    final controller = TextEditingController(text: state.reading.text);
+
+    final direction = ReadingLanguageDetector.resolveDirection(
+      state.reading.language,
+      fallback: Directionality.of(context),
+    );
+
+    final newText = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+            right: AppSizes.paddingLarge,
+            left: AppSizes.paddingLarge,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                strings.editTextTitle,
+                style: Theme.of(sheetContext).textTheme.displaySmall,
+              ),
+              const SizedBox(height: AppSizes.paddingSmall),
+              Text(
+                strings.editTextHint,
+                style: Theme.of(sheetContext).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: AppSizes.paddingMedium),
+              TextField(
+                controller: controller,
+                minLines: 5,
+                maxLines: 10,
+                autofocus: true,
+                textDirection: direction,
+              ),
+              const SizedBox(height: AppSizes.paddingMedium),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(sheetContext),
+                    child: Text(strings.cancel),
+                  ),
+                  const SizedBox(width: AppSizes.paddingSmall),
+                  ElevatedButton(
+                    onPressed:
+                        () => Navigator.pop(sheetContext, controller.text),
+                    child: Text(strings.saveAndRead),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSizes.paddingLarge),
+            ],
+          ),
+        );
+      },
+    );
+
+    controller.dispose();
+
+    if (newText == null) return;
+
+    await cubit.updateReadingText(newText);
   }
 }

@@ -1,15 +1,14 @@
 import 'package:dartz/dartz.dart';
 
 import '../../../../core/errors/failures.dart';
-import '../repositories/reading_repository.dart';
+import '../repositories/capture_repository.dart';
 
 class StartCameraUseCase {
   const StartCameraUseCase(this._repository);
 
-  final ReadingRepository _repository;
-
+  final CaptureRepository _repository;
 
   Future<Either<Failure, bool>> call() async {
-    return await _repository.startCamera();
+    return _repository.startCamera();
   }
 }

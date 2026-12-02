@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:with_you/core/constants/app_routes.dart';
-
 import 'package:with_you/core/constants/app_sizes.dart';
-import 'package:with_you/core/constants/app_strings.dart';
+import 'package:with_you/core/utils/date_formatter.dart';
 import 'package:with_you/features/home/presentation/cubit/home_cubit.dart';
+import 'package:with_you/l10n/gen/app_localizations.dart';
 
 import '../../domain/entities/reading_summary.dart';
 
@@ -30,7 +29,7 @@ class LastReadingCard extends StatelessWidget {
             ),
             const SizedBox(width: AppSizes.paddingExtraSmall),
             Text(
-              AppStrings.lastReading,
+              AppLocalizations.of(context).lastReading,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -40,7 +39,8 @@ class LastReadingCard extends StatelessWidget {
         const SizedBox(height: AppSizes.paddingSmall),
         Semantics(
           button: true,
-          label: '${AppStrings.lastReading}: ${summary.preview}',
+          label:
+              '${AppLocalizations.of(context).lastReading}: ${summary.preview}',
           child: Card(
             margin: EdgeInsets.zero,
             child: InkWell(
@@ -54,7 +54,7 @@ class LastReadingCard extends StatelessWidget {
 
                 if (!context.mounted) return;
 
-                context.read<HomeCubit>().refreshLastReading();
+                await context.read<HomeCubit>().refreshLastReading();
               },
               child: Padding(
                 padding: const EdgeInsets.all(AppSizes.paddingLarge),
@@ -93,11 +93,9 @@ class LastReadingCard extends StatelessWidget {
                                 size: 12,
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
-                              const SizedBox(
-                                width: AppSizes.paddingExtraSmall,
-                              ),
+                              const SizedBox(width: AppSizes.paddingExtraSmall),
                               Text(
-                                _formattedDate,
+                                _formattedDate(context),
                                 style: theme.textTheme.bodySmall,
                               ),
                               const SizedBox(width: AppSizes.paddingSmall),
@@ -106,11 +104,11 @@ class LastReadingCard extends StatelessWidget {
                                 size: 12,
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
-                              const SizedBox(
-                                width: AppSizes.paddingExtraSmall,
-                              ),
+                              const SizedBox(width: AppSizes.paddingExtraSmall),
                               Text(
-                                '${summary.wordCount} ${AppStrings.words}',
+                                AppLocalizations.of(
+                                  context,
+                                ).wordCountLabel(summary.wordCount),
                                 style: theme.textTheme.bodySmall,
                               ),
                             ],
@@ -133,9 +131,9 @@ class LastReadingCard extends StatelessWidget {
     );
   }
 
-  String get _formattedDate {
-    if (summary.isToday) return AppStrings.today;
+  String _formattedDate(BuildContext context) {
+    if (summary.isToday) return AppLocalizations.of(context).today;
 
-    return '${summary.capturedAt.day}/${summary.capturedAt.month}/${summary.capturedAt.year}';
+    return AppDateFormatter.shortDate(context, summary.capturedAt);
   }
 }

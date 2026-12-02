@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:with_you/core/errors/failure_kind.dart';
 import 'package:with_you/core/errors/failures.dart';
 import 'package:with_you/features/reader/domain/entities/reading.dart';
 import 'package:with_you/features/reader/domain/repositories/reading_repository.dart';
@@ -27,7 +28,7 @@ void main() {
 
       final result = await useCase(reading: reading);
 
-      expect(result, Right(reading));
+      expect(result, Right<Failure, Reading>(reading));
     });
 
     test('rejects empty-text reading without calling repository', () async {
@@ -36,7 +37,7 @@ void main() {
       expect(result.isLeft(), true);
 
       final failure = result.fold((f) => f, (_) => null);
-      expect(failure, isA<CacheFailure>());
+      expect(failure, const Failure(FailureKind.emptyReading));
     });
   });
 }
@@ -46,6 +47,6 @@ Reading _fakeReading({String text = 'نص تجريبي'}) {
     id: 'test-1',
     text: text,
     language: ReadingLanguage.arabic,
-    capturedAt: DateTime(2024, 1, 1),
+    capturedAt: DateTime(2024),
   );
 }

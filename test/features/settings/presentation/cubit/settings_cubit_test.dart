@@ -32,7 +32,6 @@ void main() {
     mockUpdateSpeechSettingsUseCase = MockUpdateSpeechSettingsUseCase();
     mockTtsService = MockTextToSpeechService();
 
-
     when(
       () => mockGetSpeechSettingsUseCase.call(),
     ).thenReturn(FakeSpeechSettings());
@@ -115,5 +114,15 @@ void main() {
 
       await cubit.close();
     });
+  });
+
+  test('speaks the localized preview text it is given', () async {
+    final cubit = buildCubit();
+
+    await cubit.previewCurrentSettings(text: 'English preview line');
+
+    verify(() => mockTtsService.speak('English preview line')).called(1);
+
+    await cubit.close();
   });
 }

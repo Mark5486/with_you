@@ -27,7 +27,7 @@ void main() {
 
       final result = await useCase(limit: 100);
 
-      expect(result, Right(readings));
+      expect(result, Right<Failure, List<Reading>>(readings));
     });
 
     test('uses the default stored-readings limit when limit is null', () async {
@@ -48,6 +48,6 @@ Reading _fakeReading(String id) {
     id: id,
     text: 'نص $id',
     language: ReadingLanguage.arabic,
-    capturedAt: DateTime(2024, 1, 1),
+    capturedAt: DateTime(2024),
   );
 }

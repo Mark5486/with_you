@@ -1,5 +1,3 @@
-
-
 import 'dart:io';
 
 import 'image_cleaner.dart';
@@ -12,8 +10,6 @@ class ImageCleanerImpl implements ImageCleaner {
       if (await file.exists()) {
         await file.delete();
       }
-    } catch (_) {
-
-    }
+    } catch (_) {}
   }
 }

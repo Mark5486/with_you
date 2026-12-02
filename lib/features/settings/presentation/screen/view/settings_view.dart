@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:with_you/core/constants/app_sizes.dart';
-import 'package:with_you/core/constants/app_strings.dart';
 import 'package:with_you/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:with_you/features/settings/presentation/cubit/settings_state.dart';
+import 'package:with_you/features/settings/presentation/screen/widgets/display_settings_section.dart';
 import 'package:with_you/features/settings/presentation/screen/widgets/speech_settings_section.dart';
+import 'package:with_you/features/settings/presentation/screen/widgets/voice_availability_hint.dart';
+import 'package:with_you/l10n/gen/app_localizations.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
@@ -16,14 +17,18 @@ class SettingsView extends StatelessWidget {
       listenWhen: _shouldShowError,
       listener: _showError,
       child: Scaffold(
-        appBar: AppBar(title: const Text(AppStrings.settings)),
+        appBar: AppBar(title: Text(AppLocalizations.of(context).settings)),
         body: const SafeArea(
           child: SingleChildScrollView(
             padding: EdgeInsets.all(AppSizes.paddingLarge),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                VoiceAvailabilityHint(),
+                SizedBox(height: AppSizes.paddingLarge),
                 SpeechSettingsSection(),
+                SizedBox(height: AppSizes.paddingLarge),
+                DisplaySettingsSection(),
                 SizedBox(height: AppSizes.paddingLarge),
                 _PreviewButton(),
               ],
@@ -62,9 +67,11 @@ class _PreviewButton extends StatelessWidget {
       builder: (context, state) {
         return OutlinedButton.icon(
           onPressed:
-              () => context.read<SettingsCubit>().previewCurrentSettings(),
+              () => context.read<SettingsCubit>().previewCurrentSettings(
+                text: AppLocalizations.of(context).settingsPreviewSpeechText,
+              ),
           icon: const Icon(Icons.volume_up_rounded),
-          label: const Text(AppStrings.settingsPreview),
+          label: Text(AppLocalizations.of(context).settingsPreview),
         );
       },
     );

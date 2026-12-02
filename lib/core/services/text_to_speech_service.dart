@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
-import '../constants/app_strings.dart';
 import '../errors/error_handlers.dart';
 import '../errors/exceptions.dart';
 
@@ -12,12 +11,9 @@ enum TtsState { idle, speaking, paused, completed }
 abstract interface class TextToSpeechService {
   Future<void> speak(String text);
 
-
   Future<void> pause();
 
-
   Future<void> resume();
-
 
   Future<void> stop();
 
@@ -32,25 +28,6 @@ abstract interface class TextToSpeechService {
   Stream<int> get wordStream;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 class TextToSpeechServiceImpl
     with SpeechErrorHandler
     implements TextToSpeechService {
@@ -59,20 +36,12 @@ class TextToSpeechServiceImpl
     double initialRate = 1.0,
     double initialPitch = 1.0,
   }) : _flutterTts = flutterTts ?? FlutterTts() {
-
-
-
-
     unawaited(_flutterTts.setLanguage('ar'));
     unawaited(_flutterTts.setSpeechRate(_toPlatformRate(initialRate)));
     unawaited(_flutterTts.setPitch(initialPitch));
     unawaited(_flutterTts.setVolume(1.0));
 
-
-
-    unawaited(
-      _flutterTts.awaitSpeakCompletion(true).catchError((Object _) {}),
-    );
+    unawaited(_flutterTts.awaitSpeakCompletion(true).catchError((Object _) {}));
 
     _flutterTts.setStartHandler(() {
       _speakQueued = false;
@@ -81,7 +50,6 @@ class TextToSpeechServiceImpl
 
     _flutterTts.setCompletionHandler(() {
       if (_stopRequested || _speakQueued) return;
-
 
       if (_currentChunkIndex < _chunks.length - 1) return;
       _emit(TtsState.completed);
@@ -96,9 +64,6 @@ class TextToSpeechServiceImpl
     });
 
     _flutterTts.setCancelHandler(() {
-
-
-
       if (_stopRequested || _speakQueued) return;
       _emit(TtsState.idle);
     });
@@ -110,21 +75,22 @@ class TextToSpeechServiceImpl
     });
 
     _flutterTts.setProgressHandler((text, start, end, word) {
+      final safeStart =
+          start < 0 ? 0 : (start > text.length ? text.length : start);
 
-
-      final chunkWordIndex = text
-          .substring(0, start)
-          .trim()
-          .split(RegExp(r'\s+'))
-          .where((chunk) => chunk.isNotEmpty)
-          .length;
+      final chunkWordIndex =
+          text
+              .substring(0, safeStart)
+              .trim()
+              .split(RegExp(r'\s+'))
+              .where((chunk) => chunk.isNotEmpty)
+              .length;
 
       final globalIndex = _currentChunkWordOffset + chunkWordIndex;
       _lastWordIndex = globalIndex;
       _wordController.add(globalIndex);
     });
   }
-
 
   static const int _maxChunkChars = 3500;
 
@@ -136,10 +102,8 @@ class TextToSpeechServiceImpl
   final StreamController<int> _wordController =
       StreamController<int>.broadcast();
 
-
   int _generation = 0;
   final List<void Function()> _awaiters = [];
-
 
   bool _speakQueued = false;
   bool _stopRequested = false;
@@ -147,13 +111,10 @@ class TextToSpeechServiceImpl
   int _currentChunkIndex = 0;
   int _currentChunkWordOffset = 0;
 
-
   List<String> _words = const [];
   int _lastWordIndex = -1;
   int _resumeWordIndex = -1;
 
-  /// إيقاف أصلي من المحرك على الويب (speechSynthesis.pause) — لما
-  /// ينجح، الاستئناف بيرجع للمحرك نفسه مش لفهرسنا.
   bool _nativePaused = false;
 
   @override
@@ -167,34 +128,27 @@ class TextToSpeechServiceImpl
     _words = _splitWords(text);
     _resumeWordIndex = -1;
 
-
     _lastWordIndex = -1;
     await _startUtterance(text);
   }
 
   @override
   Future<void> pause() async {
-    // الويب: إيقاف حقيقي من المحرك — بيفحظ الموضع بالحرف حتى مع
-    // أصوات جوجل الشبكية اللي كروم ما بيبعتلهاش onboundary، وده
-    // كان بيخلي الاستئناف يرجع من أول النص (البلاغ الأصلي).
     if (kIsWeb) {
       try {
         await _flutterTts.pause();
         _nativePaused = true;
         _emit(TtsState.paused);
         return;
-      } catch (_) {
-        // بلاجن قديم من غير pause على الويب → الطريق اليدوي تحت.
-      }
+      } catch (_) {}
     }
 
     _stopRequested = true;
 
-    // من غير إشارات تقدم (أندرويد < API 26 / صوت ما بيبعتش حدود):
-    // بنرجع لبداية الـ chunk الحالي بدل بداية النص كله.
-    _resumeWordIndex = _lastWordIndex >= 0
-        ? _lastWordIndex
-        : (_currentChunkWordOffset > 0 ? _currentChunkWordOffset : 0);
+    _resumeWordIndex =
+        _lastWordIndex >= 0
+            ? _lastWordIndex
+            : (_currentChunkWordOffset > 0 ? _currentChunkWordOffset : 0);
     _bumpGeneration();
     await _flutterTts.stop();
     _emit(TtsState.paused);
@@ -202,31 +156,30 @@ class TextToSpeechServiceImpl
 
   @override
   Future<void> resume() async {
-    // استئناف الويب الأصلي: نداء speak وهو الحالة paused بيتحول
-    // جوه البلاجن إلى speechSynthesis.resume() — بيكمل من نفس
-    // الحرف اللي وقف عنده، من غير أي حساب عندنا.
     if (kIsWeb && _nativePaused) {
       _nativePaused = false;
 
-      if (_chunks.isNotEmpty) {
+      if (_currentChunkIndex >= 0 && _currentChunkIndex < _chunks.length) {
         await _flutterTts.speak(_chunks[_currentChunkIndex]);
+        _emit(TtsState.speaking);
+        return;
       }
 
-      _emit(TtsState.speaking);
+      if (_words.isNotEmpty) {
+        await _startUtterance(_words.join(' '));
+      }
+
       return;
     }
 
     final index = _resumeWordIndex;
 
     if (index < 0 || index >= _words.length) {
-
       if (_words.isNotEmpty) {
         await _startUtterance(_words.join(' '));
       }
       return;
     }
-
-
 
     await _startUtterance(_words.sublist(index).join(' '), wordOffset: index);
   }
@@ -254,12 +207,9 @@ class TextToSpeechServiceImpl
 
   @override
   Future<bool> isLanguageAvailable(String language) async {
-    final available = await _flutterTts.isLanguageAvailable(language);
+    final available = await _flutterTts.isLanguageAvailable(language) as bool?;
     return available ?? false;
   }
-
-
-
 
   int _bumpGeneration() {
     _generation++;
@@ -271,8 +221,6 @@ class TextToSpeechServiceImpl
     return _generation;
   }
 
-
-
   Future<void> _raceUtterance(Future<dynamic> utterance) {
     final completer = Completer<void>();
 
@@ -282,10 +230,19 @@ class TextToSpeechServiceImpl
 
     _awaiters.add(release);
 
-    utterance.whenComplete(() {
-      _awaiters.remove(release);
-      release();
-    });
+    utterance.then<void>(
+      (_) {
+        _awaiters.remove(release);
+        release();
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        _awaiters.remove(release);
+
+        if (!completer.isCompleted) {
+          completer.completeError(error, stackTrace);
+        }
+      },
+    );
 
     return completer.future;
   }
@@ -298,8 +255,6 @@ class TextToSpeechServiceImpl
       return;
     }
 
-
-
     final generation = _bumpGeneration();
     _stopRequested = false;
     _nativePaused = false;
@@ -308,14 +263,8 @@ class TextToSpeechServiceImpl
     try {
       final language = _detectLanguage(trimmed);
 
-
-
       if (!await _isLanguageAvailableSafe(language)) {
-        throw SpeechException(
-          language == 'ar'
-              ? AppStrings.arabicVoiceUnavailable
-              : AppStrings.englishVoiceUnavailable,
-        );
+        throw VoiceUnavailableException(language);
       }
 
       await _flutterTts.stop();
@@ -331,10 +280,7 @@ class TextToSpeechServiceImpl
         _currentChunkIndex = i;
         await _raceUtterance(_flutterTts.speak(_chunks[i]));
 
-
-
         if (generation != _generation || _stopRequested) break;
-
 
         _currentChunkWordOffset += _splitWords(_chunks[i]).length;
       }
@@ -342,8 +288,6 @@ class TextToSpeechServiceImpl
       if (error is SpeechException) rethrow;
       throw handleSpeechException(error);
     } finally {
-
-
       if (generation == _generation) {
         _speakQueued = false;
       }
@@ -352,9 +296,10 @@ class TextToSpeechServiceImpl
 
   Future<bool> _isLanguageAvailableSafe(String language) async {
     try {
-      return await _flutterTts.isLanguageAvailable(language) ?? true;
+      final available =
+          await _flutterTts.isLanguageAvailable(language) as bool?;
+      return available ?? true;
     } catch (_) {
-
       return true;
     }
   }
@@ -394,9 +339,6 @@ class TextToSpeechServiceImpl
 
     return arabicCount >= latinCount ? 'ar' : 'en';
   }
-
-
-
 
   double _toPlatformRate(double rate) {
     if (defaultTargetPlatform == TargetPlatform.iOS) {

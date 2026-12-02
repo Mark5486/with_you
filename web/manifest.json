@@ -1,11 +1,13 @@
 {
-    "name": "with_you",
-    "short_name": "with_you",
+    "name": "عين — Ayn",
+    "short_name": "عين",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F4F8F7",
+    "theme_color": "#00A896",
+    "description": "عين — تطبيق يقرأ لك أي نص أمامك بصوت عالٍ: ورقة، علبة دواء، أو فاتورة.",
+    "lang": "ar",
+    "dir": "rtl",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

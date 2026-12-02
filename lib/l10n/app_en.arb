@@ -1,0 +1,144 @@
+{
+  "@@locale": "en",
+  "appName": "Ayn",
+  "appTagline": "Your eyes on the written world",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "today": "Today",
+  "pageNotFound": "Page not found",
+  "cameraPermissionTitle": "We need camera access",
+  "cameraPermissionMessage": "Ayn uses the camera to read text around you. No photos are ever saved.",
+  "openSettings": "Open app settings",
+  "cameraInitializing": "Starting the camera...",
+  "recognizing": "Recognizing text...",
+  "recognitionTimedOut": "Reading took too long — try again",
+  "arabicVoiceUnavailable": "No Arabic voice on your device — install one from your device settings first",
+  "englishVoiceUnavailable": "No English voice on your device — install one from your device settings first",
+  "capture": "Capture",
+  "pickImage": "Choose a photo from your device",
+  "torchOn": "Turn flash on",
+  "torchOff": "Turn flash off",
+  "holdSteady": "Hold steady on the text until reading finishes",
+  "newReading": "New reading",
+  "reader": "Reader",
+  "languageArabic": "Arabic",
+  "languageEnglish": "English",
+  "languageMixed": "Mixed",
+  "playSpeaking": "Play",
+  "pauseSpeaking": "Pause",
+  "resumeSpeaking": "Resume",
+  "stopSpeaking": "Stop",
+  "repeatReading": "Read again from the start",
+  "speechRate": "Speech rate",
+  "speechPitch": "Speech pitch",
+  "saveReading": "Save to history",
+  "speechFailed": "Could not start the voice — try again",
+  "copyText": "Copy text",
+  "copiedToClipboard": "Text copied",
+  "editText": "Fix text",
+  "editTextTitle": "Fix the text before reading",
+  "editTextHint": "Correct any word the scanner got wrong",
+  "saveAndRead": "Save and read",
+  "readForMe": "Read for me",
+  "readForMeHint": "Open the camera and hear what is in front of you out loud",
+  "lastReading": "Last reading",
+  "homeFirstTimeHint": "Point the camera at any paper or text and tap Read for me",
+  "homeReadyHintOffline": "Always ready — works without internet",
+  "homeReadyHintFirstRun": "Works offline — only the first run downloads reading files",
+  "quickActions": "Quick actions",
+  "readPastedText": "Read text you type",
+  "pastedTextTitle": "Read text you type",
+  "pastedTextHint": "Type or paste any text here...",
+  "pastedTextEmpty": "Write some text first",
+  "startReading": "Start reading",
+  "onboardingWelcomeTitle": "Welcome to Ayn",
+  "onboardingWelcomeMessage": "An app that reads any text in front of you out loud — a paper, a medicine box, or a receipt",
+  "onboardingHowToUseTitle": "How do I use it?",
+  "onboardingHowToUseMessage": "Tap the big Read for me button, point the camera at the text, and you will hear it clearly",
+  "onboardingPermissionTitle": "We need the camera",
+  "onboardingPermissionMessage": "To read text we need to see it — your photos are never stored or sent to anyone",
+  "onboardingNext": "Next",
+  "onboardingStart": "Let's start",
+  "onboardingReplay": "Hear that again",
+  "onboardingSkip": "Skip",
+  "onboardingSaveFailed": "Could not save your progress — try again",
+  "history": "Reading history",
+  "historyEmptyTitle": "No readings yet",
+  "historyEmptyMessage": "Every paper you read and save will show up here",
+  "searchHistory": "Search history",
+  "noSearchResults": "No results for your search",
+  "pin": "Pin",
+  "unpin": "Unpin",
+  "undo": "Undo",
+  "readingDeleted": "Reading deleted",
+  "exportHistory": "Copy the whole history as one text",
+  "historyExportTitle": "Ayn reading history",
+  "settings": "Settings",
+  "settingsSpeechSection": "Voice and reading",
+  "settingsPreview": "Hear a voice sample",
+  "settingsPreviewSpeechText": "This is a sample of the Ayn voice at the rate and pitch you picked",
+  "arabicVoiceMissingTitle": "Arabic voice not downloaded",
+  "arabicVoiceMissingMessage": "To hear Arabic offline, download the Arabic voice from your device settings: Languages & input → Text-to-speech output → install the Arabic voice data, then come back.",
+  "settingsDisplaySection": "Display and clarity",
+  "appLanguage": "App language",
+  "languageSystem": "Automatic (follows device)",
+  "largeFont": "Larger font",
+  "highContrast": "Higher contrast",
+  "highlightColor": "Word highlight color",
+  "cameraFailed": "Could not start the camera",
+  "cameraPermissionDenied": "Camera access was not granted",
+  "recognitionFailed": "Something went wrong while reading the text",
+  "noTextFound": "I could not find clear text, try moving closer to the paper",
+  "networkFailed": "No internet connection",
+  "storageFailed": "Something went wrong with local storage",
+  "readingNotFound": "That reading is no longer in your history",
+  "invalidReadingId": "That reading id is not valid",
+  "emptyReading": "An empty reading cannot be saved",
+  "unexpectedError": "Something unexpected went wrong",
+  "wordCountLabel": "{count, plural, =1{1 word} other{{count} words}}",
+  "readingMeta": "{languageLabel} • {count, plural, =1{1 word} other{{count} words}}",
+  "onboardingStepLabel": "Step {current} of {total}",
+  "speechRateSemanticLabel": "Speech rate, currently {value} out of 1.5",
+  "speechPitchSemanticLabel": "Speech pitch, currently {value} out of 1.5",
+  "@wordCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@readingMeta": {
+    "placeholders": {
+      "languageLabel": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@onboardingStepLabel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@speechRateSemanticLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@speechPitchSemanticLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
+}

@@ -10,6 +10,6 @@ class GetLastReadingUseCase {
   GetLastReadingUseCase(this.repository);
 
   Future<Either<Failure, ReadingSummary?>> call() async {
-    return await repository.getLastReading();
+    return repository.getLastReading();
   }
 }

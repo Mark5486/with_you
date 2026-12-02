@@ -7,14 +7,21 @@ class ReadingModel extends Reading {
     required super.text,
     required super.language,
     required super.capturedAt,
+    super.isPinned,
   });
 
-  factory ReadingModel.fromMap(Map<String, dynamic> map) {
+  factory ReadingModel.fromMap(
+    Map<String, dynamic> map, {
+    String fallbackId = '',
+  }) {
+    final id = map.getString('id');
+
     return ReadingModel(
-      id: map.getString('id'),
+      id: id.isEmpty ? fallbackId : id,
       text: map.getString('text'),
       language: _languageFromMap(map.getString('language')),
       capturedAt: map.getDateTime('capturedAt') ?? DateTime.now(),
+      isPinned: map.getBool('isPinned'),
     );
   }
 
@@ -24,6 +31,7 @@ class ReadingModel extends Reading {
       'text': text,
       'language': _languageToString(language),
       'capturedAt': capturedAt.isoString,
+      'isPinned': isPinned,
     };
   }
 
@@ -33,6 +41,7 @@ class ReadingModel extends Reading {
       text: text,
       language: language,
       capturedAt: capturedAt,
+      isPinned: isPinned,
     );
   }
 

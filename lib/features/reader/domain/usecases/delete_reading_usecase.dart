@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:with_you/core/errors/failure_kind.dart';
 import 'package:with_you/core/errors/failures.dart';
 import 'package:with_you/features/reader/domain/repositories/reading_repository.dart';
 
@@ -9,9 +10,9 @@ class DeleteReadingUseCase {
 
   Future<Either<Failure, void>> call({required String readingId}) async {
     if (readingId.trim().isEmpty) {
-      return Left(CacheFailure('بيانات الحذف غير صالحة'));
+      return const Left(Failure(FailureKind.invalidReadingId));
     }
 
-    return await repository.deleteReading(readingId);
+    return repository.deleteReading(readingId);
   }
 }

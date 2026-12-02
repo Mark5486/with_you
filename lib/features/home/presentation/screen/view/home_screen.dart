@@ -1,16 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:with_you/core/constants/app_routes.dart';
 import 'package:with_you/core/constants/app_sizes.dart';
-import 'package:with_you/core/constants/app_strings.dart';
 import 'package:with_you/core/widgets/error_state_view.dart';
 import 'package:with_you/features/home/domain/entities/reading_summary.dart';
 import 'package:with_you/features/home/presentation/cubit/home_cubit.dart';
 import 'package:with_you/features/home/presentation/cubit/home_state.dart';
 import 'package:with_you/features/home/presentation/widgets/last_reading_card.dart';
 import 'package:with_you/features/home/presentation/widgets/read_button.dart';
+import 'package:with_you/l10n/gen/app_localizations.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -19,16 +18,16 @@ class HomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppStrings.appName),
+        title: Text(AppLocalizations.of(context).appName),
         actions: [
           IconButton(
-            tooltip: AppStrings.history,
+            tooltip: AppLocalizations.of(context).history,
             icon: const Icon(Icons.history_rounded),
             onPressed: () => _openRoute(context, AppRoutes.history),
           ),
           const SizedBox(width: AppSizes.paddingSmall),
           IconButton(
-            tooltip: AppStrings.settings,
+            tooltip: AppLocalizations.of(context).settings,
             icon: const Icon(Icons.settings_rounded),
             onPressed: () => _openRoute(context, AppRoutes.settings),
           ),
@@ -37,8 +36,6 @@ class HomeView extends StatelessWidget {
       body: const SafeArea(child: _HomeBody()),
     );
   }
-
-
 
   static Future<void> _openRoute(
     BuildContext context,
@@ -49,7 +46,7 @@ class HomeView extends StatelessWidget {
 
     if (!context.mounted) return;
 
-    context.read<HomeCubit>().refreshLastReading();
+    await context.read<HomeCubit>().refreshLastReading();
   }
 }
 
@@ -122,11 +119,10 @@ class _HeroSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    final strings = AppLocalizations.of(context);
 
-
-    final readyHint = kIsWeb
-        ? AppStrings.homeReadyHintFirstRun
-        : AppStrings.homeReadyHintOffline;
+    final readyHint =
+        kIsWeb ? strings.homeReadyHintFirstRun : strings.homeReadyHintOffline;
 
     return Column(
       children: [
@@ -162,7 +158,7 @@ class _HeroSection extends StatelessWidget {
         ),
         const SizedBox(height: AppSizes.paddingMedium),
         Text(
-          AppStrings.appTagline,
+          strings.appTagline,
           style: theme.textTheme.bodyLarge?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -185,18 +181,25 @@ class _QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: AppStrings.quickActions,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      label: AppLocalizations.of(context).quickActions,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: AppSizes.paddingSmall,
+        runSpacing: AppSizes.paddingSmall,
         children: [
           _QuickActionChip(
             icon: Icons.history_rounded,
-            label: AppStrings.history,
+            label: AppLocalizations.of(context).history,
             onTap: () => HomeView._openRoute(context, AppRoutes.history),
           ),
           _QuickActionChip(
+            icon: Icons.keyboard_rounded,
+            label: AppLocalizations.of(context).readPastedText,
+            onTap: () => HomeView._openRoute(context, AppRoutes.pastedText),
+          ),
+          _QuickActionChip(
             icon: Icons.tune_rounded,
-            label: AppStrings.settings,
+            label: AppLocalizations.of(context).settings,
             onTap: () => HomeView._openRoute(context, AppRoutes.settings),
           ),
         ],
@@ -270,7 +273,7 @@ class _EmptyState extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Semantics(
-      label: AppStrings.homeFirstTimeHint,
+      label: AppLocalizations.of(context).homeFirstTimeHint,
       child: Container(
         padding: const EdgeInsets.all(AppSizes.paddingLarge),
         decoration: BoxDecoration(
@@ -290,7 +293,7 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(width: AppSizes.paddingMedium),
             Expanded(
               child: Text(
-                AppStrings.homeFirstTimeHint,
+                AppLocalizations.of(context).homeFirstTimeHint,
                 style: theme.textTheme.bodyMedium,
                 textAlign: TextAlign.start,
               ),

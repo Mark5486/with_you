@@ -1,47 +1,35 @@
 import 'package:camera/camera.dart' as camera;
-import 'package:flutter/services.dart';
 
 import 'exceptions.dart';
 
 mixin CameraErrorHandler {
-  Exception handleCameraException(Object error) {
+  AppException handleCameraException(Object error) {
     if (error is camera.CameraException) {
-      return _handleCameraErrorCode(error);
+      switch (error.code) {
+        case 'CameraAccessDenied':
+        case 'CameraAccessDeniedWithoutPrompt':
+          return const PermissionException();
+        default:
+          return const CameraException();
+      }
     }
 
-    return CameraException(error.toString());
-  }
-
-  AppException _handleCameraErrorCode(camera.CameraException error) {
-    switch (error.code) {
-      case 'CameraAccessDenied':
-      case 'CameraAccessDeniedWithoutPrompt':
-        return const PermissionException();
-
-      default:
-        return CameraException(error.description ?? 'تعذر تشغيل الكاميرا');
-    }
+    return const CameraException();
   }
 }
 
 mixin RecognitionErrorHandler {
-  Exception handleRecognitionException(Object error) {
-    if (error is PlatformException) {
-      return RecognitionException(
-        error.message ?? 'حدث خطأ أثناء التعرف على النص',
-      );
-    }
+  AppException handleRecognitionException(Object error) {
+    if (error is RecognitionTimeoutException) return error;
 
-    return RecognitionException(error.toString());
+    return const RecognitionException();
   }
 }
 
 mixin SpeechErrorHandler {
-  Exception handleSpeechException(Object error) {
-    if (error is PlatformException) {
-      return SpeechException(error.message ?? 'حدث خطأ في محرك النطق');
-    }
+  AppException handleSpeechException(Object error) {
+    if (error is VoiceUnavailableException) return error;
 
-    return SpeechException(error.toString());
+    return const SpeechException();
   }
 }

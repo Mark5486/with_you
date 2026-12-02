@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
-
 import 'package:with_you/core/constants/app_colors.dart';
 import 'package:with_you/core/constants/app_sizes.dart';
-import 'package:with_you/core/constants/app_strings.dart';
-
+import 'package:with_you/l10n/gen/app_localizations.dart';
 
 class ErrorStateView extends StatelessWidget {
   const ErrorStateView({
     super.key,
     required this.message,
     required this.onRetry,
+    this.icon = Icons.error_outline_rounded,
   });
 
   final String message;
 
   final VoidCallback onRetry;
+
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -24,11 +25,7 @@ class ErrorStateView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.cloud_off_rounded,
-              size: AppSizes.iconExtraLarge,
-              color: AppColors.error,
-            ),
+            Icon(icon, size: AppSizes.iconExtraLarge, color: AppColors.error),
             const SizedBox(height: AppSizes.paddingMedium),
             Text(
               message,
@@ -39,7 +36,7 @@ class ErrorStateView extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: Text(AppStrings.retry),
+              label: Text(AppLocalizations.of(context).retry),
             ),
           ],
         ),

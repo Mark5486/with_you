@@ -4,6 +4,7 @@ import 'package:with_you/core/services/text_to_speech_service.dart';
 import 'package:with_you/features/onboarding/domain/usecases/complete_onboarding_usecase.dart';
 import 'package:with_you/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:with_you/features/onboarding/presentation/cubit/onboarding_state.dart';
+import 'package:with_you/l10n/app_locales.dart';
 
 class MockCompleteOnboardingUseCase extends Mock
     implements CompleteOnboardingUseCase {}
@@ -28,10 +29,8 @@ void main() {
     when(() => mockTtsService.stop()).thenAnswer((_) async {});
   });
 
-  OnboardingCubit buildCubit() => OnboardingCubit(
-    mockCompleteOnboarding,
-    ttsService: mockTtsService,
-  );
+  OnboardingCubit buildCubit() =>
+      OnboardingCubit(mockCompleteOnboarding, ttsService: mockTtsService);
 
   group('OnboardingCubit', () {
     test('moves to the next step', () async {
@@ -44,11 +43,13 @@ void main() {
       await cubit.close();
     });
 
-    test('speaks the AppStrings message of the current step', () async {
+    test('speaks the AppLocalizations message of the current step', () async {
       final cubit = buildCubit();
 
       verify(
-        () => mockTtsService.speak('تطبيق بيقرا لك أي نص قدامك بصوت عالٍ — ورقة، علبة دوا، أو فاتورة'),
+        () => mockTtsService.speak(
+          'تطبيق بيقرا لك أي نص قدامك بصوت عالٍ — ورقة، علبة دوا، أو فاتورة',
+        ),
       ).called(1);
 
       await cubit.close();
@@ -108,11 +109,40 @@ void main() {
 
       await Future<void>.delayed(Duration.zero);
 
-
       expect(cubit.state.step, OnboardingStep.welcome);
       expect(cubit.state.isSpeaking, isFalse);
 
       await cubit.close();
     });
+  });
+
+  test('speaks the explanation in the interface language', () async {
+    final cubit = OnboardingCubit(
+      mockCompleteOnboarding,
+      ttsService: mockTtsService,
+      strings: localizationsForCode('en'),
+    );
+
+    verify(
+      () => mockTtsService.speak(
+        localizationsForCode('en').onboardingWelcomeMessage,
+      ),
+    ).called(1);
+
+    await cubit.close();
+  });
+
+  test('a failed save tells the user instead of failing silently', () async {
+    when(
+      () => mockCompleteOnboarding.call(),
+    ).thenThrow(Exception('storage died'));
+
+    final cubit = buildCubit();
+
+    await cubit.finishOnboarding();
+
+    expect(cubit.state.error, localizationsForCode(null).onboardingSaveFailed);
+
+    await cubit.close();
   });
 }

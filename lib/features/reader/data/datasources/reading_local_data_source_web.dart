@@ -1,7 +1,3 @@
-
-
-
-
 import 'dart:convert';
 import 'dart:js_interop';
 
@@ -9,6 +5,7 @@ import 'package:with_you/core/constants/local_storage_keys.dart';
 import 'package:with_you/features/reader/data/model/reading_model.dart';
 import 'package:with_you/features/reader/domain/repositories/reading_repository.dart'
     show maxStoredReadings;
+import 'package:with_you/features/reader/domain/utils/reading_retention.dart';
 
 import 'reading_local_data_source.dart';
 
@@ -35,6 +32,45 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
   Future<List<ReadingModel>> getReadings({
     int limit = maxStoredReadings,
   }) async {
+    final readings = _readAll();
+
+    return ReadingRetention.recentFirst(readings, limit: limit);
+  }
+
+  @override
+  Future<ReadingModel?> getReading(String readingId) async {
+    _validateReadingId(readingId);
+
+    for (final reading in _readAll()) {
+      if (reading.id == readingId) return reading;
+    }
+
+    return null;
+  }
+
+  @override
+  Future<ReadingModel> saveReading(ReadingModel reading) async {
+    final readings =
+        _readAll()
+          ..removeWhere((existing) => existing.id == reading.id)
+          ..add(reading);
+
+    _writeAll(ReadingRetention.recentFirst(readings));
+
+    return reading;
+  }
+
+  @override
+  Future<void> deleteReading(String readingId) async {
+    _validateReadingId(readingId);
+
+    final readings =
+        _readAll()..removeWhere((reading) => reading.id == readingId);
+
+    _writeAll(readings);
+  }
+
+  List<ReadingModel> _readAll() {
     final raw =
         _localStorageGetItem(LocalStorageKeys.readingsHistory.toJS)?.toDart;
 
@@ -45,20 +81,16 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
 
       if (decoded is! List) return [];
 
-      final readings =
-          decoded
-              .map(
-                (item) => ReadingModel.fromMap(
-                  Map<String, dynamic>.from(item as Map),
-                ),
-              )
-              .where((reading) => reading.text.isNotEmpty)
-              .toList();
+      final readings = <ReadingModel>[];
 
-      readings.sort((a, b) => b.capturedAt.compareTo(a.capturedAt));
+      for (final item in decoded) {
+        if (item is! Map) continue;
 
-      if (readings.length > limit) {
-        return readings.sublist(0, limit);
+        final reading = ReadingModel.fromMap(Map<String, dynamic>.from(item));
+
+        if (reading.id.isEmpty || reading.text.isEmpty) continue;
+
+        readings.add(reading);
       }
 
       return readings;
@@ -67,47 +99,7 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
     }
   }
 
-  @override
-  Future<ReadingModel?> getReading(String readingId) async {
-    _validateReadingId(readingId);
-
-    final readings = await getReadings(limit: 999999);
-
-    try {
-      return readings.firstWhere((reading) => reading.id == readingId);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  @override
-  Future<ReadingModel> saveReading(ReadingModel reading) async {
-    final readings = await getReadings(limit: 999999);
-
-    readings.removeWhere((existing) => existing.id == reading.id);
-
-    readings.insert(0, reading);
-
-
-    final pruned = readings.length > maxStoredReadings
-        ? readings.sublist(0, maxStoredReadings)
-        : readings;
-
-    _localStorageSetItem(
-      LocalStorageKeys.readingsHistory.toJS,
-      jsonEncode(pruned.map((item) => item.toMap()).toList()).toJS,
-    );
-
-    return reading;
-  }
-
-  @override
-  Future<void> deleteReading(String readingId) async {
-    _validateReadingId(readingId);
-
-    final readings = await getReadings(limit: 999999);
-
-    readings.removeWhere((reading) => reading.id == readingId);
+  void _writeAll(List<ReadingModel> readings) {
     _localStorageSetItem(
       LocalStorageKeys.readingsHistory.toJS,
       jsonEncode(readings.map((item) => item.toMap()).toList()).toJS,
@@ -116,11 +108,7 @@ class ReadingLocalDataSourceImpl implements ReadingLocalDataSource {
 
   void _validateReadingId(String readingId) {
     if (readingId.trim().isEmpty) {
-      throw ArgumentError.value(
-        readingId,
-        'readingId',
-        'معرف القراءة غير صالح',
-      );
+      throw ArgumentError.value(readingId, 'readingId', 'invalid reading id');
     }
   }
 }

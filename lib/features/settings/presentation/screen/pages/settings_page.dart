@@ -10,8 +10,8 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<SettingsCubit>(
-      create: (_) => getIt<SettingsCubit>(),
+    return BlocProvider<SettingsCubit>.value(
+      value: getIt<SettingsCubit>(),
       child: const SettingsView(),
     );
   }
