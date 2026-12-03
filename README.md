@@ -19,4 +19,3 @@ Technologies Used
 - Tesseract OCR
 - Flutter TTS
 - Unit and widget testing
-
