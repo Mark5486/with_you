@@ -1,15 +1,11 @@
-// ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
 
-// ignore_for_file: type=lint
-
-/// The translations for Arabic (`ar`).
 class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'عين';
+  String get appName => 'ويز يو';
 
   @override
   String get appTagline => 'عيونك على العالم المكتوب';
@@ -31,7 +27,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cameraPermissionMessage =>
-      'يستخدم عين الكاميرا لقراءة النصوص من حولك، ولا يتم حفظ أي صور على الإطلاق';
+      'يستخدم ويز يو الكاميرا لقراءة النصوص من حولك، ولا يتم حفظ أي صور على الإطلاق';
 
   @override
   String get openSettings => 'الذهاب إلى إعدادات التطبيق';
@@ -166,7 +162,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get startReading => 'ابدأ القراءة';
 
   @override
-  String get onboardingWelcomeTitle => 'أهلاً بك في عين';
+  String get onboardingWelcomeTitle => 'أهلاً بك في ويز يو';
 
   @override
   String get onboardingWelcomeMessage =>
@@ -232,7 +228,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exportHistory => 'نسخ السجل كله كنص واحد';
 
   @override
-  String get historyExportTitle => 'سجل قراءات عين';
+  String get historyExportTitle => 'سجل قراءات ويز يو';
 
   @override
   String get settings => 'الإعدادات';
@@ -245,7 +241,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsPreviewSpeechText =>
-      'ده مثال على صوت عين بالسرعة والنبرة اللي اخترتها';
+      'ده مثال على صوت ويز يو بالسرعة والنبرة اللي اخترتها';
 
   @override
   String get arabicVoiceMissingTitle => 'الصوت العربي مش متنزّل على الموبايل';

@@ -10,10 +10,9 @@ class PastedTextPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     return BlocProvider<PastedTextCubit>(
-      create:
-          (context) =>
-              getIt<PastedTextCubit>(param1: AppLocalizations.of(context)),
+      create: (_) => getIt<PastedTextCubit>(param1: strings),
       child: const PastedTextView(),
     );
   }

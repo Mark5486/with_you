@@ -12,12 +12,9 @@ class ReaderPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     return BlocProvider<ReaderCubit>(
-      create:
-          (context) => getIt<ReaderCubit>(
-            param1: readingId,
-            param2: AppLocalizations.of(context),
-          ),
+      create: (_) => getIt<ReaderCubit>(param1: readingId, param2: strings),
       child: const ReaderView(),
     );
   }

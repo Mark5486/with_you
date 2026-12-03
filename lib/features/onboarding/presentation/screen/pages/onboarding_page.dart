@@ -10,10 +10,9 @@ class OnboardingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     return BlocProvider<OnboardingCubit>(
-      create:
-          (context) =>
-              getIt<OnboardingCubit>(param1: AppLocalizations.of(context)),
+      create: (_) => getIt<OnboardingCubit>(param1: strings),
       child: const OnboardingView(),
     );
   }

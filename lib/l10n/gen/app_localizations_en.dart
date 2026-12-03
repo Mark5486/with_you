@@ -1,15 +1,11 @@
-// ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
 
-// ignore_for_file: type=lint
-
-/// The translations for English (`en`).
 class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Ayn';
+  String get appName => 'With You';
 
   @override
   String get appTagline => 'Your eyes on the written world';
@@ -31,7 +27,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cameraPermissionMessage =>
-      'Ayn uses the camera to read text around you. No photos are ever saved.';
+      'With You uses the camera to read text around you. No photos are ever saved.';
 
   @override
   String get openSettings => 'Open app settings';
@@ -168,7 +164,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startReading => 'Start reading';
 
   @override
-  String get onboardingWelcomeTitle => 'Welcome to Ayn';
+  String get onboardingWelcomeTitle => 'Welcome to With You';
 
   @override
   String get onboardingWelcomeMessage =>
@@ -235,7 +231,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportHistory => 'Copy the whole history as one text';
 
   @override
-  String get historyExportTitle => 'Ayn reading history';
+  String get historyExportTitle => 'With You reading history';
 
   @override
   String get settings => 'Settings';
@@ -248,7 +244,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPreviewSpeechText =>
-      'This is a sample of the Ayn voice at the rate and pitch you picked';
+      'This is a sample of the With You voice at the rate and pitch you picked';
 
   @override
   String get arabicVoiceMissingTitle => 'Arabic voice not downloaded';

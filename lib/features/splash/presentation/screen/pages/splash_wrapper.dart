@@ -10,9 +10,9 @@ class SplashWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     return BlocProvider<SplashCubit>(
-      create:
-          (context) => getIt<SplashCubit>(param1: AppLocalizations.of(context)),
+      create: (_) => getIt<SplashCubit>(param1: strings),
       child: const SplashView(),
     );
   }

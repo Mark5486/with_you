@@ -10,9 +10,9 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     return BlocProvider<HomeCubit>(
-      create:
-          (context) => getIt<HomeCubit>(param1: AppLocalizations.of(context)),
+      create: (_) => getIt<HomeCubit>(param1: strings),
       child: const HomeView(),
     );
   }

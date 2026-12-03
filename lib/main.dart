@@ -40,7 +40,7 @@ class EyeApp extends StatelessWidget {
           final highContrast = display.highContrast;
 
           return MaterialApp(
-            onGenerateTitle: (context) => AppLocalizations.of(context).appName,
+            onGenerateTitle: (context) => 'With You',
             debugShowCheckedModeBanner: false,
 
             locale:

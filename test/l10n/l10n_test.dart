@@ -55,10 +55,10 @@ void main() {
     });
 
     test('language code lookup', () {
-      expect(localizationsForCode('en').appName, 'Ayn');
-      expect(localizationsForCode('ar').appName, 'عين');
-      expect(localizationsForCode(null).appName, 'عين');
-      expect(localizationsForCode('xx').appName, 'عين');
+      expect(localizationsForCode('en').appName, 'With You');
+      expect(localizationsForCode('ar').appName, 'ويز يو');
+      expect(localizationsForCode(null).appName, 'ويز يو');
+      expect(localizationsForCode('xx').appName, 'ويز يو');
     });
   });
 

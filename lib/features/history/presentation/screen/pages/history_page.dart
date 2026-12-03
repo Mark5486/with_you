@@ -10,10 +10,9 @@ class HistoryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     return BlocProvider<HistoryCubit>(
-      create:
-          (context) =>
-              getIt<HistoryCubit>(param1: AppLocalizations.of(context)),
+      create: (_) => getIt<HistoryCubit>(param1: strings),
       child: const HistoryView(),
     );
   }
