@@ -1,27 +1,22 @@
-Ayn | عين
+App Description
 
-A Flutter app that reads printed or typed text aloud in Arabic and English, completely offline.
+A Flutter application that reads printed or handwritten text aloud in both Arabic and English, working entirely offline.
 
- Features
--  Read text instantly using the camera (Offline OCR).
--  Convert text into speech.
--  Highlight the currently spoken word.
--  Edit and correct extracted text before reading.
--  Read typed or pasted text.
--  Copy extracted text.
+Features
 
--  Accessibility options: larger fonts and higher contrast.
--  Arabic and English interface.
+- Instantly read text using the camera (Offline Optical Character Recognition - OCR).
+- Convert text into speech (Text-to-Speech - TTS).
+- Edit and correct extracted text before reading it aloud.
+- Copy extracted text.
+- Provide a user interface in both Arabic and English.
 
- Tech Stack
+Technologies Used
+
 - Clean Architecture
 - Cubit (flutter_bloc)
 - GetIt
-- Hive & SharedPreferences
+- Hive and SharedPreferences
 - Tesseract OCR
 - Flutter TTS
+- Unit and widget testing
 
- Highlights
-- Fully offline, including OCR and speech.
-- Unit and widget tests.
-- GitHub
