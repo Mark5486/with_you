@@ -213,11 +213,12 @@ class PermissionDeniedView extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSizes.paddingLarge),
-              ElevatedButton.icon(
-                onPressed: kIsWeb ? null : () => openAppSettings(),
-                icon: const Icon(Icons.settings_rounded),
-                label: Text(strings.openSettings),
-              ),
+              if (!kIsWeb)
+                ElevatedButton.icon(
+                  onPressed: () => openAppSettings(),
+                  icon: const Icon(Icons.settings_rounded),
+                  label: Text(strings.openSettings),
+                ),
               const SizedBox(height: AppSizes.paddingSmall),
               TextButton(onPressed: onRetry, child: Text(strings.retry)),
             ],

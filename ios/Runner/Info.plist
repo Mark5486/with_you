@@ -30,6 +30,8 @@
         <string>Main</string>
         <key>NSCameraUsageDescription</key>
         <string>يستخدم عين الكاميرا لقراءة النصوص من حولك — ولا يتم حفظ أي صور على الإطلاق، وتُحذف الصورة فور انتهاء القراءة.</string>
+        <key>NSPhotoLibraryUsageDescription</key>
+        <string>يختار صورة من معرض الصور ليقرأ ما فيها بصوت عالٍ، والقراءة تحصل على الجهاز فقط.</string>
         <key>UISupportedInterfaceOrientations</key>
         <array>
                 <string>UIInterfaceOrientationPortrait</string>

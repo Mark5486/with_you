@@ -286,10 +286,9 @@ packages:
   flutter_tesseract_ocr:
     dependency: "direct main"
     description:
-      name: flutter_tesseract_ocr
-      sha256: edddf895f1735b78e7efd43121c6ecaf22e6d927e50298140b398081728830aa
-      url: "https://pub.dev"
-    source: hosted
+      path: "packages/flutter_tesseract_ocr"
+      relative: true
+    source: path
     version: "0.4.32"
   flutter_test:
     dependency: "direct dev"
