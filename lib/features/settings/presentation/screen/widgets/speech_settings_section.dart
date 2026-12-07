@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:with_you/core/constants/app_sizes.dart';
+import 'package:with_you/core/widgets/section_card.dart';
 import 'package:with_you/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:with_you/features/settings/presentation/cubit/settings_state.dart';
 import 'package:with_you/l10n/gen/app_localizations.dart';
@@ -10,68 +11,47 @@ class SpeechSettingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final strings = AppLocalizations.of(context);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.paddingLarge),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.record_voice_over_outlined,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(width: AppSizes.paddingSmall),
-                Text(
-                  strings.settingsSpeechSection,
-                  style: theme.textTheme.displaySmall,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSizes.paddingMedium),
-            BlocBuilder<SettingsCubit, SettingsState>(
-              buildWhen:
-                  (previous, current) =>
-                      previous.speechRate != current.speechRate,
-              builder: (context, state) {
-                return _SettingSlider(
-                  label: strings.speechRate,
-                  value: state.speechRate,
-                  semanticLabel: strings.speechRateSemanticLabel(
-                    state.speechRate.toStringAsFixed(1),
-                  ),
-                  onChanged:
-                      (value) =>
-                          context.read<SettingsCubit>().updateSpeechRate(value),
-                );
-              },
-            ),
-            const SizedBox(height: AppSizes.paddingLarge),
-            BlocBuilder<SettingsCubit, SettingsState>(
-              buildWhen:
-                  (previous, current) =>
-                      previous.speechPitch != current.speechPitch,
-              builder: (context, state) {
-                return _SettingSlider(
-                  label: strings.speechPitch,
-                  value: state.speechPitch,
-                  semanticLabel: strings.speechPitchSemanticLabel(
-                    state.speechPitch.toStringAsFixed(1),
-                  ),
-                  onChanged:
-                      (value) => context
-                          .read<SettingsCubit>()
-                          .updateSpeechPitch(value),
-                );
-              },
-            ),
-          ],
+    return SectionCard(
+      icon: Icons.record_voice_over_outlined,
+      title: strings.settingsSpeechSection,
+      children: [
+        BlocBuilder<SettingsCubit, SettingsState>(
+          buildWhen:
+              (previous, current) => previous.speechRate != current.speechRate,
+          builder: (context, state) {
+            return _SettingSlider(
+              label: strings.speechRate,
+              value: state.speechRate,
+              semanticLabel: strings.speechRateSemanticLabel(
+                state.speechRate.toStringAsFixed(1),
+              ),
+              onChanged:
+                  (value) =>
+                      context.read<SettingsCubit>().updateSpeechRate(value),
+            );
+          },
         ),
-      ),
+        const SizedBox(height: AppSizes.paddingLarge),
+        BlocBuilder<SettingsCubit, SettingsState>(
+          buildWhen:
+              (previous, current) =>
+                  previous.speechPitch != current.speechPitch,
+          builder: (context, state) {
+            return _SettingSlider(
+              label: strings.speechPitch,
+              value: state.speechPitch,
+              semanticLabel: strings.speechPitchSemanticLabel(
+                state.speechPitch.toStringAsFixed(1),
+              ),
+              onChanged:
+                  (value) =>
+                      context.read<SettingsCubit>().updateSpeechPitch(value),
+            );
+          },
+        ),
+      ],
     );
   }
 }

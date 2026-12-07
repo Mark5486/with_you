@@ -15,6 +15,9 @@ abstract final class AppSizes {
   static const double iconLarge = 32;
   static const double iconExtraLarge = 48;
 
+  static const double icon12 = 12;
+  static const double icon14 = 14;
+
   static const double buttonHeight = 52;
 
   static const double maxContentWidth = 900;

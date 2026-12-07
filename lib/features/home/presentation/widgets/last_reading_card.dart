@@ -90,7 +90,7 @@ class LastReadingCard extends StatelessWidget {
                             children: [
                               Icon(
                                 Icons.schedule_rounded,
-                                size: 12,
+                                size: AppSizes.icon12,
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
                               const SizedBox(width: AppSizes.paddingExtraSmall),
@@ -101,7 +101,7 @@ class LastReadingCard extends StatelessWidget {
                               const SizedBox(width: AppSizes.paddingSmall),
                               Icon(
                                 Icons.chat_bubble_outline_rounded,
-                                size: 12,
+                                size: AppSizes.icon12,
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
                               const SizedBox(width: AppSizes.paddingExtraSmall),

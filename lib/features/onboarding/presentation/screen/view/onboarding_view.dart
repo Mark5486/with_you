@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:with_you/core/constants/app_routes.dart';
 import 'package:with_you/core/constants/app_sizes.dart';
+import 'package:with_you/core/widgets/inline_spinner.dart';
 import 'package:with_you/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:with_you/features/onboarding/presentation/cubit/onboarding_state.dart';
 import 'package:with_you/features/onboarding/presentation/widgets/onboarding_step_view.dart';
@@ -143,11 +144,7 @@ class _BottomButton extends StatelessWidget {
                                   : context.read<OnboardingCubit>().nextStep(),
                   icon:
                       state.isFinishing
-                          ? const SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                          ? const InlineSpinner()
                           : Icon(
                             isLast
                                 ? Icons.rocket_launch_rounded

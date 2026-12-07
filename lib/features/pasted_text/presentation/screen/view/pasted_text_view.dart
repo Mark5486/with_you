@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:with_you/core/constants/app_routes.dart';
 import 'package:with_you/core/constants/app_sizes.dart';
+import 'package:with_you/core/widgets/inline_spinner.dart';
 import 'package:with_you/features/pasted_text/presentation/cubit/pasted_text_cubit.dart';
 import 'package:with_you/features/pasted_text/presentation/cubit/pasted_text_state.dart';
 import 'package:with_you/l10n/gen/app_localizations.dart';
@@ -84,13 +85,7 @@ class PastedTextView extends StatelessWidget {
                                       ),
                           icon:
                               isSaving
-                                  ? const SizedBox(
-                                    height: 24,
-                                    width: 24,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
+                                  ? const InlineSpinner()
                                   : const Icon(Icons.volume_up_rounded),
                           label: Text(strings.startReading),
                         ),

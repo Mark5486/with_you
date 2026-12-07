@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:with_you/core/constants/app_sizes.dart';
+import 'package:with_you/core/widgets/centered_content.dart';
 import 'package:with_you/l10n/gen/app_localizations.dart';
 
 import '../cubit/onboarding_state.dart';
@@ -87,45 +88,39 @@ class _StepContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSizes.paddingLarge),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                label: title,
-                child: Container(
-                  height: 140,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.10),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    icon,
-                    size: AppSizes.iconExtraLarge + 16,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
+    return CenteredContent(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            label: title,
+            child: Container(
+              height: 140,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withValues(alpha: 0.10),
+                shape: BoxShape.circle,
               ),
-              const SizedBox(height: AppSizes.paddingExtraLarge),
-              Text(
-                title,
-                style: theme.textTheme.displaySmall,
-                textAlign: TextAlign.center,
+              child: Icon(
+                icon,
+                size: AppSizes.iconExtraLarge + 16,
+                color: theme.colorScheme.primary,
               ),
-              const SizedBox(height: AppSizes.paddingMedium),
-              Text(
-                message,
-                style: theme.textTheme.bodyLarge,
-                textAlign: TextAlign.center,
-              ),
-            ],
+            ),
           ),
-        ),
+          const SizedBox(height: AppSizes.paddingExtraLarge),
+          Text(
+            title,
+            style: theme.textTheme.displaySmall,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSizes.paddingMedium),
+          Text(
+            message,
+            style: theme.textTheme.bodyLarge,
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }

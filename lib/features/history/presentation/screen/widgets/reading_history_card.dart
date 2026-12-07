@@ -88,7 +88,7 @@ class ReadingHistoryCard extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.schedule_rounded,
-                        size: 14,
+                        size: AppSizes.icon14,
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: AppSizes.paddingExtraSmall),
@@ -99,7 +99,7 @@ class ReadingHistoryCard extends StatelessWidget {
                       const SizedBox(width: AppSizes.paddingMedium),
                       Icon(
                         Icons.chat_bubble_outline_rounded,
-                        size: 14,
+                        size: AppSizes.icon14,
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: AppSizes.paddingExtraSmall),

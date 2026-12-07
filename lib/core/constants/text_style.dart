@@ -21,13 +21,6 @@ abstract final class AppTextStyles {
     fontWeight: FontWeight.w700,
     height: 1.2,
   );
-  static const TextStyle appTagline = TextStyle(
-    fontFamily: AppFonts.primary,
-    fontSize: AppFontSizes.fontLarge,
-    fontWeight: FontWeight.w400,
-    height: 1.5,
-  );
-
   static const TextStyle screenTitle = TextStyle(
     fontFamily: AppFonts.primary,
     fontSize: AppFontSizes.fontExtraLarge,
