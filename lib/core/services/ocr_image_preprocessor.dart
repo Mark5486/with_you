@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
 class OcrImagePreprocessor {
@@ -9,10 +8,14 @@ class OcrImagePreprocessor {
 
   static const num contrastBoost = 140;
 
-  Uint8List preprocess(Uint8List imageBytes) {
+  Future<Uint8List?> preprocess(Uint8List imageBytes) {
+    return compute(_preprocess, imageBytes);
+  }
+
+  static Uint8List? _preprocess(Uint8List imageBytes) {
     final decoded = img.decodeImage(imageBytes);
 
-    if (decoded == null) return imageBytes;
+    if (decoded == null) return null;
 
     var processed = decoded;
 
@@ -23,6 +26,6 @@ class OcrImagePreprocessor {
     processed = img.grayscale(processed);
     processed = img.contrast(processed, contrast: contrastBoost);
 
-    return Uint8List.fromList(img.encodePng(processed));
+    return img.encodePng(processed);
   }
 }

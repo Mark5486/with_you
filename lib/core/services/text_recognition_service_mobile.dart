@@ -61,9 +61,9 @@ class TextRecognitionServiceImpl
   ) async {
     try {
       final bytes = await image.readAsBytes();
-      final processed = _preprocessor.preprocess(bytes);
+      final processed = await _preprocessor.preprocess(bytes);
 
-      if (identical(processed, bytes)) return image.path;
+      if (processed == null) return image.path;
 
       final temp = File('${image.path}.ocr.png');
       await temp.writeAsBytes(processed, flush: true);
